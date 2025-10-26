@@ -10,3 +10,4 @@ D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.pdb
 D:\MoneyTrackApp\MoneyTrack\bin\Debug\Guna.UI2.dll
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.csproj.Up2Date
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.Forms.SokatsuForm.resources
+D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.AppResources.AppText.resources

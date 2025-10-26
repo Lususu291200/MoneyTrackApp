@@ -53,6 +53,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AppResources\AppText.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>AppText.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\BaseGridControl.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Controls\TransactionGrid.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Models\Transaction.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Forms\SokatsuForm.cs">
@@ -61,6 +73,11 @@
     <Compile Include="Forms\SokatsuForm.Designer.cs">
       <DependentUpon>SokatsuForm.cs</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="AppResources\AppText.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>AppText.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
