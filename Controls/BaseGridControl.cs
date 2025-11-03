@@ -24,26 +24,42 @@ namespace MoneyTrackApp.Controls
     }
 
     /// <summary>
-    /// 再描画の一時停止/再開（大量更新・リサイズ用）
+    /// 再描画の一時停止/再開（大量更新・リサイズ時のちらつき防止）
     /// </summary>
     internal static class RedrawGuard
     {
+        // 再描画制御用のメッセージ定数
         private const int WM_SETREDRAW = 0x000B;
 
+        // Win32 API 呼び出し：再描画を有効/無効にする
         [DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
+        /// <summary>
+        /// 再描画を一時停止する
+        /// （大量の更新やリサイズ中にちらつきを防ぐ）
+        /// </summary>
+        /// <param name="c">対象のコントロール</param>
         public static void Suspend(Control c)
         {
+            // ハンドルが有効な場合のみ停止
             if (c != null && c.IsHandleCreated)
                 SendMessage(c.Handle, WM_SETREDRAW, (IntPtr)0, IntPtr.Zero);
         }
 
+        /// <summary>
+        /// 再描画を再開する
+        /// </summary>
+        /// <param name="c">対象のコントロール</param>
+        /// <param name="refresh">再開後に即時再描画するか</param>
         public static void Resume(Control c, bool refresh = true)
         {
+            // ハンドルが有効な場合のみ再開
             if (c != null && c.IsHandleCreated)
             {
                 SendMessage(c.Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+
+                // 再開後に必要であれば再描画
                 if (refresh) c.Refresh();
             }
         }

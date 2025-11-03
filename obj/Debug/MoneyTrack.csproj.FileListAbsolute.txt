@@ -7,7 +7,8 @@ D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.csproj.GenerateResource.cache
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.csproj.CoreCompileInputs.cache
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.exe
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.pdb
-D:\MoneyTrackApp\MoneyTrack\bin\Debug\Guna.UI2.dll
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.csproj.Up2Date
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.Forms.SokatsuForm.resources
 D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.AppResources.AppText.resources
+D:\MoneyTrackApp\MoneyTrack\bin\Debug\System.Data.SQLite.dll
+D:\MoneyTrackApp\MoneyTrack\obj\Debug\MoneyTrack.Forms.BooksForm.resources

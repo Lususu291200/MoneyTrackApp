@@ -138,6 +138,15 @@
   <data name="PaymentMethod_CreditCard" xml:space="preserve">
     <value>クレジット</value>
   </data>
+  <data name="Message_ConfirmTitle" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="Message_DeleteConfirm" xml:space="preserve">
+    <value>この行を削除しますか？</value>
+  </data>
+  <data name="Message_InputError" xml:space="preserve">
+    <value>数字を入力してください。</value>
+  </data>
   <data name="CategoryList" xml:space="preserve">
     <value>光熱費,食費,住居,美容,娯楽,イベント,家具,健康,交通費,その他</value>
     <comment>
@@ -148,14 +157,5 @@
         var categories = AppText.CategoryList.Split(',');
         colCategory.Items.AddRange(categories);
     </comment>
-  </data>
-  <data name="Message_ConfirmTitle" xml:space="preserve">
-    <value>確認</value>
-  </data>
-  <data name="Message_DeleteConfirm" xml:space="preserve">
-    <value>この行を削除しますか？</value>
-  </data>
-  <data name="Message_InputError" xml:space="preserve">
-    <value>数字を入力してください。</value>
   </data>
 </root>

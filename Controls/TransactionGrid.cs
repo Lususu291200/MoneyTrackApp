@@ -1,5 +1,4 @@
-﻿// TransactionGrid.cs
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -10,18 +9,23 @@ using MoneyTrack.Models;
 namespace MoneyTrackApp.Controls
 {
     /// <summary>
-    /// 家計用の取引グリッド
+    /// 家計用の取引グリッド。
+    /// 編集内容はAppDataにのみ反映され、DB保存は別のタイミングで行う。
     /// </summary>
     public sealed class TransactionGrid : BaseGridControl
     {
-        /// <summary>
-        /// 行が編集されたときに発火。編集後のデータを渡す。
-        /// </summary>
         public event EventHandler<TransactionRowEventArgs> RowEdited;
 
         /// <summary>
-        /// グリッドの外観・基本設定
+        /// 現在のブック。
         /// </summary>
+        private BookRec CurrentBook => AppData.Instance.CurrentBook;
+
+        /// <summary>
+        /// 全月表示フラグ。
+        /// </summary>
+        private bool IsDisplayAllMonth => AppState.Instance.IsDisplayAllMonth;
+
         protected override void InitializeGrid()
         {
             Grid.Dock = DockStyle.Fill;
@@ -37,49 +41,54 @@ namespace MoneyTrackApp.Controls
             Grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             Grid.RowHeadersWidth = 48;
 
-            // 行番号を描画
             Grid.CellPainting += DrawRowHeaderNumber;
         }
 
-        /// <summary>
-        /// 列構成を定義
-        /// </summary>
         protected override void InitializeColumns()
         {
             Grid.Columns.Clear();
 
-            Grid.Columns.Add(new DataGridViewTextBoxColumn
+            // 日付
+            var dateCol = new DataGridViewCalendarColumn()
             {
-                Name = nameof(Transaction.Date),
+                Name = nameof(TransactionRec.Date),
                 HeaderText = AppText.Column_Date,
-                Width = 107
-            });
+                Width = 107,
+                DefaultCellStyle = new DataGridViewCellStyle
+                {
+                    Format = "yyyy-MM-dd",
+                    Alignment = DataGridViewContentAlignment.MiddleCenter
+                }
+            };
+            Grid.Columns.Add(dateCol);
 
             Grid.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = nameof(Transaction.ItemName),
+                Name = nameof(TransactionRec.ItemName),
                 HeaderText = AppText.Column_ItemName,
                 Width = 272
             });
 
+            // カテゴリ
             var colCategory = new DataGridViewComboBoxColumn
             {
-                Name = nameof(Transaction.Category),
+                Name = nameof(TransactionRec.CategoryId),
                 HeaderText = AppText.Column_Category,
-                Width = 109,
+                Width = 120,
                 DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton
             };
-            var categories = (AppText.CategoryList ?? string.Empty)
-                             .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                             .Select(s => s.Trim())
-                             .ToArray();
-            if (categories.Length > 0)
-                colCategory.Items.AddRange(categories);
+
+            var categories = AppData.Instance.Categories.Values.ToList();
+            foreach (var c in categories)
+            {
+                colCategory.Items.Add($"{c.Id}:{c.Name}");
+            }
             Grid.Columns.Add(colCategory);
 
+            // 支払方法
             var colPayment = new DataGridViewComboBoxColumn
             {
-                Name = nameof(Transaction.PaymentMethod),
+                Name = nameof(TransactionRec.PaymentMethod),
                 HeaderText = AppText.Column_PaymentMethod,
                 Width = 109,
                 DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton
@@ -87,9 +96,10 @@ namespace MoneyTrackApp.Controls
             colPayment.Items.AddRange(AppText.PaymentMethod_Cash, AppText.PaymentMethod_CreditCard);
             Grid.Columns.Add(colPayment);
 
+            // 金額
             Grid.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = nameof(Transaction.Amount),
+                Name = nameof(TransactionRec.Amount),
                 HeaderText = AppText.Column_Amount,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
@@ -99,7 +109,6 @@ namespace MoneyTrackApp.Controls
                 Width = 130
             });
 
-            // ヘッダーのスタイル
             var headerFont = new Font("MS Gothic", 9, FontStyle.Bold);
             foreach (DataGridViewColumn col in Grid.Columns)
             {
@@ -110,24 +119,23 @@ namespace MoneyTrackApp.Controls
                 col.SortMode = DataGridViewColumnSortMode.NotSortable;
             }
 
-            // 金額列を数値入力のみ
-            AttachNumericOnly(nameof(Transaction.Amount));
+            AttachNumericOnly(nameof(TransactionRec.Amount));
         }
 
-        /// <summary>
-        /// イベント登録
-        /// </summary>
         protected override void RegisterEvents()
         {
-            // 編集終了 → データ通知
+            // 編集終了 → AppData更新
             Grid.CellEndEdit += (s, e) =>
             {
                 if (e.RowIndex < 0) return;
-                var data = ReadRow(Grid.Rows[e.RowIndex]);
-                RowEdited?.Invoke(this, new TransactionRowEventArgs(data, e.RowIndex));
+                var rec = ReadRow(Grid.Rows[e.RowIndex]);
+                if (rec == null) return;
+
+                SaveTransactionToAppData(rec);
+                RowEdited?.Invoke(this, new TransactionRowEventArgs(rec, e.RowIndex));
             };
 
-            // Deleteキーで行削除
+            // Deleteキーで削除
             Grid.KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Delete && Grid.CurrentRow != null && !Grid.CurrentRow.IsNewRow)
@@ -137,15 +145,20 @@ namespace MoneyTrackApp.Controls
                         AppText.Message_ConfirmTitle,
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question);
+
                     if (result == DialogResult.Yes)
-                        ExecuteBatch(() => Grid.Rows.Remove(Grid.CurrentRow));
+                    {
+                        var rec = Grid.CurrentRow.Tag as TransactionRec;
+                        if (rec != null)
+                        {
+                            DeleteTransactionFromAppData(rec);
+                            Grid.Rows.Remove(Grid.CurrentRow);
+                        }
+                    }
                 }
             };
         }
 
-        /// <summary>
-        /// RowHeader に行番号を描画
-        /// </summary>
         private void DrawRowHeaderNumber(object sender, DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex >= 0 && e.ColumnIndex == -1)
@@ -163,97 +176,153 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 行追加
+        /// 新しい取引行を追加し、AppDataにも追加。
         /// </summary>
         public void AddNewRow()
         {
             ExecuteBatch(() =>
             {
+                var month = AppState.Instance.CurrentMonth;
+                var firstDay = new DateTime(month.Year, month.Month, 1);
+
+                var rec = new TransactionRec
+                {
+                    BookID = CurrentBook.BookID,
+                    Date = firstDay,
+                    ItemName = string.Empty,
+                    PaymentMethod = AppText.PaymentMethod_Cash,
+                    Amount = 0
+                };
+
+                SaveTransactionToAppData(rec);
+
                 int rowIndex = Grid.Rows.Add(
-                    DateTime.Today.ToString("yyyy-MM-dd"),
-                    "",
-                    "",
-                    AppText.PaymentMethod_Cash,
-                    0);
-                Grid.CurrentCell = Grid.Rows[rowIndex].Cells[nameof(Transaction.ItemName)];
+                    rec.Date.ToString("yyyy-MM-dd"),
+                    rec.ItemName,
+                    string.Empty,
+                    rec.PaymentMethod,
+                    rec.Amount);
+
+                Grid.Rows[rowIndex].Tag = rec;
+
+                Grid.CurrentCell = Grid.Rows[rowIndex].Cells[nameof(TransactionRec.ItemName)];
                 Grid.BeginEdit(true);
             });
         }
 
         /// <summary>
-        /// データ読み込み
+        /// AppDataから現在の表示条件に応じてデータをロード。
         /// </summary>
-        public void LoadData(IEnumerable<Transaction> list)
+        public void LoadFromAppData()
         {
+            if (CurrentBook == null) return;
+
             ExecuteBatch(() =>
             {
                 Grid.Rows.Clear();
-                foreach (var t in list)
+
+                IEnumerable<TransactionRec> list;
+                if (IsDisplayAllMonth)
                 {
-                    Grid.Rows.Add(
+                    list = CurrentBook.GetAllMonths().SelectMany(m => m.Transactions);
+                }
+                else
+                {
+                    int ym = AppState.Instance.CurrentMonth.Year * 100 + AppState.Instance.CurrentMonth.Month;
+                    list = CurrentBook.GetOrLoadMonth(ym).Transactions;
+                }
+
+                foreach (var t in list.OrderBy(t => t.Date))
+                {
+                    var category = AppData.Instance.Categories.ContainsKey(t.CategoryId)
+                        ? AppData.Instance.Categories[t.CategoryId].Name
+                        : string.Empty;
+
+                    int idx = Grid.Rows.Add(
                         t.Date.ToString("yyyy-MM-dd"),
                         t.ItemName,
-                        t.Category,
+                        category,
                         t.PaymentMethod,
                         t.Amount);
+
+                    Grid.Rows[idx].Tag = t;
                 }
             });
         }
 
         /// <summary>
-        /// 全行取得
+        /// AppDataにのみ反映（DB保存は行わない）。
         /// </summary>
-        public List<Transaction> GetAllData()
+        private void SaveTransactionToAppData(TransactionRec rec)
         {
-            var result = new List<Transaction>();
-            foreach (DataGridViewRow row in Grid.Rows)
+            if (CurrentBook == null) return;
+
+            int ym = rec.Date.Year * 100 + rec.Date.Month;
+            var monthRec = CurrentBook.GetOrLoadMonth(ym);
+
+            // 既存データをIDで探す
+            var existing = monthRec.Transactions.FirstOrDefault(x => x.Id == rec.Id);
+
+            if (existing == null)
             {
-                if (row.IsNewRow) continue;
-                result.Add(ReadRow(row));
+                // 新規の場合（ID未設定なら仮ID発行）
+                if (rec.Id == 0)
+                {
+                    rec.Id = CurrentBook.GenerateNewTemporaryTransactionID();
+                }
+                monthRec.Transactions.Add(rec);
             }
-            return result;
+            else
+            {
+                // 既存レコードを直接更新（参照渡し）
+                existing.Date = rec.Date;
+                existing.ItemName = rec.ItemName;
+                existing.CategoryId = rec.CategoryId;
+                existing.PaymentMethod = rec.PaymentMethod;
+                existing.Amount = rec.Amount;
+                if (existing.Id < 0)
+                {
+                    existing.IsEdited = true;
+                }
+            }
         }
 
         /// <summary>
-        /// 1行をモデルに変換
+        /// AppDataから削除（DBは変更しない）。
         /// </summary>
-        private static Transaction ReadRow(DataGridViewRow row)
+        private void DeleteTransactionFromAppData(TransactionRec rec)
         {
-            return new Transaction
-            {
-                Date = DateTime.TryParse(row.Cells[nameof(Transaction.Date)].Value?.ToString(), out var d) ? d : DateTime.Today,
-                ItemName = row.Cells[nameof(Transaction.ItemName)].Value?.ToString() ?? "",
-                Category = row.Cells[nameof(Transaction.Category)].Value?.ToString() ?? "",
-                PaymentMethod = row.Cells[nameof(Transaction.PaymentMethod)].Value?.ToString() ?? AppText.PaymentMethod_Cash,
-                Amount = decimal.TryParse(row.Cells[nameof(Transaction.Amount)].Value?.ToString(), out var a) ? a : 0
-            };
+            if (CurrentBook == null) return;
+
+            int ym = rec.Date.Year * 100 + rec.Date.Month;
+            var monthRec = CurrentBook.GetOrLoadMonth(ym);
+            monthRec.Transactions.RemoveAll(t => t.Id == rec.Id);
+        }
+
+        /// <summary>
+        /// グリッド行から既存TransactionRecを更新。
+        /// </summary>
+        private static TransactionRec ReadRow(DataGridViewRow row)
+        {
+            var rec = row.Tag as TransactionRec;
+            if (rec == null) return null;
+
+            rec.Date = DateTime.TryParse(row.Cells[nameof(TransactionRec.Date)].Value?.ToString(), out var d) ? d : DateTime.Today;
+            rec.ItemName = row.Cells[nameof(TransactionRec.ItemName)].Value?.ToString() ?? "";
+            rec.PaymentMethod = row.Cells[nameof(TransactionRec.PaymentMethod)].Value?.ToString() ?? AppText.PaymentMethod_Cash;
+            rec.Amount = decimal.TryParse(row.Cells[nameof(TransactionRec.Amount)].Value?.ToString(), out var a) ? a : 0;
+
+            return rec;
         }
     }
 
-    /// <summary>
-    /// 行編集時に渡すイベント引数
-    /// （グリッドで行が編集されたときに使用）
-    /// </summary>
     public sealed class TransactionRowEventArgs : EventArgs
     {
-        /// <summary>
-        /// 編集対象の取引データ
-        /// </summary>
-        public Transaction Data { get; }
-
-        /// <summary>
-        /// 編集された行のインデックス
-        /// </summary>
+        public TransactionRec Data { get; }
         public int RowIndex { get; }
 
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        /// <param name="data">編集対象データ</param>
-        /// <param name="rowIndex">行インデックス</param>
-        public TransactionRowEventArgs(Transaction data, int rowIndex)
+        public TransactionRowEventArgs(TransactionRec data, int rowIndex)
         {
-            // データと行位置を保持
             Data = data;
             RowIndex = rowIndex;
         }
