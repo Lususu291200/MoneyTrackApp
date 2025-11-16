@@ -128,5 +128,36 @@ namespace MoneyTrack.Models
             // ここで TransactionRepository / BudgetRepository からデータを読み込む処理を追加予定。
             return month;
         }
+
+        /// <summary>
+        /// 取引IDから該当するTransactionRecを取得します。
+        /// 全月のデータから検索します。
+        /// </summary>
+        public TransactionRec GetTransactionById(int id)
+        {
+            foreach (var month in _months.Values)
+            {
+                var rec = month.Transactions.Find(t => t.Id == id);
+                if (rec != null)
+                    return rec;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 指定した取引IDのレコードを削除します。
+        /// 対応する月を検索し、該当データのみを削除します。
+        /// </summary>
+        public bool DeleteTransactionById(int transactionId)
+        {
+            foreach (var month in _months.Values)
+            {
+                int removed = month.Transactions.RemoveAll(t => t.Id == transactionId);
+                if (removed > 0)
+                    return true; // 削除成功
+            }
+
+            return false; // 該当データなし
+        }
     }
 }

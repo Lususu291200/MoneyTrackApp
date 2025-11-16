@@ -1,4 +1,5 @@
 ﻿using MoneyTrack.AppResources;
+using MoneyTrack.Data;
 using MoneyTrack.Models;
 using MoneyTrackApp.Controls;
 using System;
@@ -6,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -36,8 +38,6 @@ namespace MoneyTrack.Forms
 
             // イベント設定
             RegisterEvents();
-
-            ccbCategories.SetItems(new[]{"食費", "遊び", "衣類", "イベント", "勉強"});
 
             // 画面更新
             SokatsuFormRefresh();
@@ -105,6 +105,9 @@ namespace MoneyTrack.Forms
                 case "MnuShowAllTransactions":
                     OnShowAllTransactionsClick();
                     break;
+                case "btnSave":
+                    Save();
+                    break;
             }
         }
 
@@ -114,6 +117,31 @@ namespace MoneyTrack.Forms
         private void OnAddButtonClicked()
         {
             TransactionGrid.AddNewRow();
+        }
+
+        /// <summary>
+        /// 保存
+        /// </summary>
+        private void Save()
+        {
+            try
+            {
+                // 接続文字列を取得
+                string connectionString = DatabaseConfig.GetConnectionString();
+
+                // DataManagerを生成し、トランザクションハンドラを登録
+                var manager = new DataManager(connectionString);
+                manager.AddHandler(new TransactionDataHandler(AppData.Instance));
+
+                // すべてのデータを保存
+                manager.SaveAll();
+
+                MessageBox.Show("データを保存しました。", "保存完了", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"データ保存中にエラーが発生しました。\n{ex.Message}", "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         /// <summary>
@@ -137,6 +165,7 @@ namespace MoneyTrack.Forms
         private void SokatsuFormRefresh()
         {
             RefreshCurrentMonth();
+            TransactionGrid.LoadFromAppData();
             this.Refresh();
         }
     }

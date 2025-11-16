@@ -1,10 +1,11 @@
-﻿using System;
+﻿// BudgetRec.cs
+using System;
 
 namespace MoneyTrack.Models
 {
     /// <summary>
     /// 1カテゴリ分の予算データを表すクラス。
-    /// 各月のカテゴリ別の上限金額や使用金額を保持する。
+    /// Budgetsテーブルと対応する。
     /// </summary>
     public class BudgetRec
     {
@@ -14,27 +15,42 @@ namespace MoneyTrack.Models
         public int Id { get; set; }
 
         /// <summary>
-        /// 対応する月の年月（例: 202511）。
+        /// 年月（例: 202511）。
         /// </summary>
         public int YearMonth { get; set; }
 
         /// <summary>
-        /// 対応するカテゴリID。
+        /// ブックID。
+        /// </summary>
+        public int BookID { get; set; }
+
+        /// <summary>
+        /// カテゴリID。
         /// </summary>
         public int CategoryId { get; set; }
 
         /// <summary>
-        /// 上限金額（このカテゴリで使える最大金額）。
+        /// 上限金額。
         /// </summary>
         public decimal LimitAmount { get; set; }
 
         /// <summary>
-        /// 現在の使用金額。
+        /// 使用金額。
         /// </summary>
         public decimal UsedAmount { get; set; }
 
         /// <summary>
-        /// 上限を超えているかどうか。
+        /// 登録日時。
+        /// </summary>
+        public DateTime CreatedAt { get; set; }
+
+        /// <summary>
+        /// 更新日時。
+        /// </summary>
+        public DateTime UpdatedAt { get; set; }
+
+        /// <summary>
+        /// 上限を超過している場合は true。
         /// </summary>
         public bool IsOverBudget
         {
@@ -56,6 +72,8 @@ namespace MoneyTrack.Models
         {
             this.LimitAmount = 0;
             this.UsedAmount = 0;
+            this.CreatedAt = DateTime.Now;
+            this.UpdatedAt = DateTime.Now;
         }
     }
 }
