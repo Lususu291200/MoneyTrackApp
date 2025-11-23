@@ -40,7 +40,7 @@ namespace MoneyTrack.Models
         /// <summary>
         /// カテゴリID。
         /// </summary>
-        public int CategoryId { get; set; }
+        public int? CategoryId { get; set; }
 
         /// <summary>
         /// 支払方法。

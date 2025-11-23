@@ -39,6 +39,7 @@
             this.lblPayMethod = new System.Windows.Forms.Label();
             this.chkPayCredit = new System.Windows.Forms.CheckBox();
             this.chkPayCash = new System.Windows.Forms.CheckBox();
+            this.ccbCategories = new CheckedComboBox();
             this.btnFind = new System.Windows.Forms.Button();
             this.dtpEndDay = new System.Windows.Forms.DateTimePicker();
             this.lblEndDay = new System.Windows.Forms.Label();
@@ -136,7 +137,6 @@
             this.toolStripButton3 = new System.Windows.Forms.ToolStripButton();
             this.btnStatistics = new System.Windows.Forms.ToolStripButton();
             this.btnSetting = new System.Windows.Forms.ToolStripButton();
-            this.ccbCategories = new CheckedComboBox();
             this.toolStripContainer1.ContentPanel.SuspendLayout();
             this.toolStripContainer1.TopToolStripPanel.SuspendLayout();
             this.toolStripContainer1.SuspendLayout();
@@ -165,7 +165,7 @@
             this.toolStripContainer1.ContentPanel.Controls.Add(this.splitContainer);
             this.toolStripContainer1.ContentPanel.Font = new System.Drawing.Font("MS Gothic", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.toolStripContainer1.ContentPanel.Margin = new System.Windows.Forms.Padding(2);
-            this.toolStripContainer1.ContentPanel.Size = new System.Drawing.Size(1159, 590);
+            this.toolStripContainer1.ContentPanel.Size = new System.Drawing.Size(1159, 634);
             this.toolStripContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.toolStripContainer1.Location = new System.Drawing.Point(0, 0);
             this.toolStripContainer1.Margin = new System.Windows.Forms.Padding(2);
@@ -184,7 +184,7 @@
             // statusStrip1
             // 
             this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.statusStrip1.Location = new System.Drawing.Point(0, 568);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 612);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 10, 0);
             this.statusStrip1.Size = new System.Drawing.Size(1159, 22);
@@ -209,7 +209,7 @@
             // 
             this.splitContainer.Panel2.Controls.Add(this.grpFunds);
             this.splitContainer.Panel2.Controls.Add(this.grpOverall);
-            this.splitContainer.Size = new System.Drawing.Size(1159, 590);
+            this.splitContainer.Size = new System.Drawing.Size(1159, 634);
             this.splitContainer.SplitterDistance = 787;
             this.splitContainer.TabIndex = 4;
             // 
@@ -218,7 +218,7 @@
             this.panelTransactionGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelTransactionGrid.Location = new System.Drawing.Point(0, 140);
             this.panelTransactionGrid.Name = "panelTransactionGrid";
-            this.panelTransactionGrid.Size = new System.Drawing.Size(785, 448);
+            this.panelTransactionGrid.Size = new System.Drawing.Size(785, 492);
             this.panelTransactionGrid.TabIndex = 5;
             // 
             // panelMonthHeader
@@ -304,6 +304,16 @@
             this.chkPayCash.TabIndex = 59;
             this.chkPayCash.Text = "現金";
             this.chkPayCash.UseVisualStyleBackColor = true;
+            // 
+            // ccbCategories
+            // 
+            this.ccbCategories.DropDownHeight = 1;
+            this.ccbCategories.FormattingEnabled = true;
+            this.ccbCategories.IntegralHeight = false;
+            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
+            this.ccbCategories.Name = "ccbCategories";
+            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
+            this.ccbCategories.TabIndex = 58;
             // 
             // btnFind
             // 
@@ -639,7 +649,7 @@
             this.grpFunds.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.grpFunds.Location = new System.Drawing.Point(0, 140);
             this.grpFunds.Name = "grpFunds";
-            this.grpFunds.Size = new System.Drawing.Size(366, 448);
+            this.grpFunds.Size = new System.Drawing.Size(366, 492);
             this.grpFunds.TabIndex = 30;
             this.grpFunds.TabStop = false;
             this.grpFunds.Text = "今月の予算";
@@ -1159,7 +1169,7 @@
             this.btnClose});
             this.toolStripFile.Location = new System.Drawing.Point(3, 24);
             this.toolStripFile.Name = "toolStripFile";
-            this.toolStripFile.Size = new System.Drawing.Size(135, 44);
+            this.toolStripFile.Size = new System.Drawing.Size(104, 44);
             this.toolStripFile.TabIndex = 6;
             this.toolStripFile.Text = "toolStrip1";
             // 
@@ -1202,7 +1212,7 @@
             this.toolStripEdit.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.btnAddTransaction,
             this.btnDeleteTransaction});
-            this.toolStripEdit.Location = new System.Drawing.Point(138, 24);
+            this.toolStripEdit.Location = new System.Drawing.Point(256, 24);
             this.toolStripEdit.Name = "toolStripEdit";
             this.toolStripEdit.Size = new System.Drawing.Size(138, 44);
             this.toolStripEdit.TabIndex = 7;
@@ -1239,7 +1249,7 @@
             this.toolStripButton3,
             this.btnStatistics,
             this.btnSetting});
-            this.toolStripTool.Location = new System.Drawing.Point(3, 68);
+            this.toolStripTool.Location = new System.Drawing.Point(107, 24);
             this.toolStripTool.Name = "toolStripTool";
             this.toolStripTool.Size = new System.Drawing.Size(149, 44);
             this.toolStripTool.TabIndex = 8;
@@ -1274,16 +1284,7 @@
             this.btnSetting.Text = "設定";
             this.btnSetting.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
             this.btnSetting.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            // 
-            // ccbCategories
-            // 
-            this.ccbCategories.DropDownHeight = 1;
-            this.ccbCategories.FormattingEnabled = true;
-            this.ccbCategories.IntegralHeight = false;
-            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
-            this.ccbCategories.Name = "ccbCategories";
-            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
-            this.ccbCategories.TabIndex = 58;
+            this.btnSetting.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // SokatsuForm
             // 

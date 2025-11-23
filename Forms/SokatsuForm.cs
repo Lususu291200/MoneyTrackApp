@@ -72,7 +72,21 @@ namespace MoneyTrack.Forms
             // 当月の更新
             dtpThisMonth.ValueChanged += (s, e) => SokatsuFormRefresh();
 
+            TransactionGrid.RowEdited += OnTransactionRowEdited;
             // … ここにイベント設定
+        }
+
+        private void OnTransactionRowEdited(object sender, TransactionRowEventArgs e)
+        {
+            var rec = e.Data;
+
+            // 1) Cập nhật tháng hiện tại theo ngày mới
+            dtpThisMonth.Value = rec.Date;
+            AppState.Instance.CurrentMonth = rec.Date;
+
+            // 2) Load lại grid theo tháng mới
+            TransactionGrid.LoadFromAppData();
+            this.Refresh();
         }
 
         /// <summary>
@@ -108,6 +122,9 @@ namespace MoneyTrack.Forms
                 case "btnSave":
                     Save();
                     break;
+                case "btnSetting":
+                    OpenSetting();
+                    break;
             }
         }
 
@@ -142,6 +159,108 @@ namespace MoneyTrack.Forms
             {
                 MessageBox.Show($"データ保存中にエラーが発生しました。\n{ex.Message}", "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// 設定画面を開く。
+        /// OK が押された場合は Category の再読み込みと画面更新を行う。
+        /// </summary>
+        private void OpenSetting()
+        {
+            string connectionString = DatabaseConfig.GetConnectionString();
+
+            using (var dlg = new SettingForm(connectionString))
+            {
+                var result = dlg.ShowDialog(this);
+
+                if (result == DialogResult.OK)
+                {
+                    // --- SettingForm 側で SaveAll 済み ---
+                    // → 最新のカテゴリを AppData へ再読み込みする
+                    var manager = new DataManager(connectionString);
+                    manager.AddHandler(new CategoryDataHandler(AppData.Instance));
+                    manager.LoadAll();
+
+                    // カテゴリ削除で不整合があれば補正し保存
+                    RefreshAfterSetting();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 設定画面の変更後に呼ばれる。
+        /// ・削除されたカテゴリを参照している取引を「未設定(0)」へ補正
+        /// ・補正した場合、DB へ即時反映
+        /// ・画面のコンボボックスを再バインドして完全同期させる
+        /// </summary>
+        private void RefreshAfterSetting()
+        {
+            // ---- 1. 削除済みカテゴリを参照している取引を修正 ----
+            bool hasFix = FixInvalidTransactionCategories();
+
+            if (hasFix)
+            {
+                // トランザクションのみ再保存（カテゴリは SettingForm で保存済み）
+                string connectionString = DatabaseConfig.GetConnectionString();
+                var manager = new DataManager(connectionString);
+                manager.AddHandler(new TransactionDataHandler(AppData.Instance));
+                manager.SaveAll();
+            }
+
+            // ---- 2. Grid を最新状態に再読み込み ----
+            TransactionGrid.LoadFromAppData();
+
+            // ---- 3. カテゴリ列の DataSource を再セット (重要!!) ----
+            TransactionGrid.RefreshCategoryColumn();
+
+            // ---- 4. 画面再描画 ----
+            this.Refresh();
+        }
+
+        /// <summary>
+        /// Sửa các transaction có CategoryId không hợp lệ
+        /// hoặc Category đã đổi sang Income.
+        /// </summary>
+        private bool FixInvalidTransactionCategories()
+        {
+            var categories = AppData.Instance.Categories;
+            var book = AppData.Instance.CurrentBook;
+            bool hasFix = false;
+
+            foreach (var month in book.GetAllMonths())
+            {
+                foreach (var t in month.Transactions)
+                {
+                    if (t.IsDeleted) continue;
+
+                    int catId = t.CategoryId ?? 0;
+
+                    // 0 luôn OK
+                    if (catId == 0) continue;
+
+                    // Nếu category không tồn tại → ép 0
+                    if (!categories.ContainsKey(catId))
+                    {
+                        t.CategoryId = 0;
+                        t.IsEdited = true;
+                        t.UpdatedAt = DateTime.Now;
+                        hasFix = true;
+                        continue;
+                    }
+
+                    // Category tồn tại nhưng đã đổi sang Income → ép 0
+                    var cat = categories[catId];
+                    if (cat.Type != TransactionRec.TransactionType.Expense)
+                    {
+                        t.CategoryId = 0;
+                        t.IsEdited = true;
+                        t.UpdatedAt = DateTime.Now;
+                        hasFix = true;
+                    }
+                }
+            }
+
+            return hasFix;
         }
 
         /// <summary>

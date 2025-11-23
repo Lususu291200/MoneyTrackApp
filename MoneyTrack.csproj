@@ -113,6 +113,9 @@
     <Compile Include="Controls\CalendarEditingControl.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls\CategoryGrid.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Controls\CheckedComboBox.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -121,12 +124,17 @@
     <Compile Include="Controls\TransactionGrid.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Controls\YosanGrid.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Data\AppData.cs" />
     <Compile Include="Data\BookDataHandler.cs" />
     <Compile Include="Data\BudgetDataHandler.cs" />
+    <Compile Include="Data\CategoryDataHandler.cs" />
     <Compile Include="Data\DataBaseConfig.cs" />
     <Compile Include="Data\DataManager.cs" />
     <Compile Include="Data\IDataHandler.cs" />
+    <Compile Include="Data\RecurringBudgetDataHandler.cs" />
     <Compile Include="Data\TransactionDataHandler.cs" />
     <Compile Include="Forms\NewBookNameForm.cs">
       <SubType>Form</SubType>
@@ -140,11 +148,18 @@
     <Compile Include="Forms\BooksForm.Designer.cs">
       <DependentUpon>BooksForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\SettingForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\SettingForm.Designer.cs">
+      <DependentUpon>SettingForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\AppState.cs" />
     <Compile Include="Models\BookRec.cs" />
     <Compile Include="Models\BudgetRec.cs" />
     <Compile Include="Models\CategoryRec.cs" />
     <Compile Include="Models\MonthRec.cs" />
+    <Compile Include="Models\RecurringBudgetRec.cs" />
     <Compile Include="Models\TransactionRec.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -164,6 +179,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\BooksForm.resx">
       <DependentUpon>BooksForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\SettingForm.resx">
+      <DependentUpon>SettingForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

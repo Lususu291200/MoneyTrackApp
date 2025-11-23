@@ -10,22 +10,24 @@ namespace MoneyTrackApp.Controls
 {
     /// <summary>
     /// 家計用の取引グリッド。
-    /// 編集内容はAppDataにのみ反映され、DB保存は別のタイミングで行う。
+    /// 編集は AppData 側にのみ反映し、DB 保存は別タイミングで実施する。
     /// </summary>
     public sealed class TransactionGrid : BaseGridControl
     {
         public event EventHandler<TransactionRowEventArgs> RowEdited;
 
-        /// <summary>
-        /// 現在のブック。
-        /// </summary>
+        /// <summary>現在のブック</summary>
         private BookRec CurrentBook => AppData.Instance.CurrentBook;
 
-        /// <summary>
-        /// 全月表示フラグ。
-        /// </summary>
+        /// <summary>全月表示フラグ</summary>
         private bool IsDisplayAllMonth => AppState.Instance.IsDisplayAllMonth;
 
+        // Grid の再読み込みを多重で予約しないためのフラグ
+        private bool _isReloadScheduled = false;
+
+        // ============================================================
+        //  初期化
+        // ============================================================
         protected override void InitializeGrid()
         {
             Grid.Dock = DockStyle.Fill;
@@ -44,12 +46,15 @@ namespace MoneyTrackApp.Controls
             Grid.CellPainting += DrawRowHeaderNumber;
         }
 
+        // ============================================================
+        //  列定義
+        // ============================================================
         protected override void InitializeColumns()
         {
             Grid.Columns.Clear();
 
-            // 日付
-            var dateCol = new DataGridViewCalendarColumn()
+            // --- 日付 ---
+            Grid.Columns.Add(new DataGridViewCalendarColumn
             {
                 Name = nameof(TransactionRec.Date),
                 HeaderText = AppText.Column_Date,
@@ -59,9 +64,9 @@ namespace MoneyTrackApp.Controls
                     Format = "yyyy-MM-dd",
                     Alignment = DataGridViewContentAlignment.MiddleCenter
                 }
-            };
-            Grid.Columns.Add(dateCol);
+            });
 
+            // --- 品目 ---
             Grid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = nameof(TransactionRec.ItemName),
@@ -69,22 +74,21 @@ namespace MoneyTrackApp.Controls
                 Width = 272
             });
 
-            // カテゴリ
-            var colCategory = new DataGridViewComboBoxColumn
+            // --- カテゴリ（未設定 + Expenseのみ）---
+            var categoryList = BuildExpenseCategoryListWithUnset();
+
+            Grid.Columns.Add(new DataGridViewComboBoxColumn
             {
                 Name = nameof(TransactionRec.CategoryId),
                 HeaderText = AppText.Column_Category,
                 Width = 120,
                 DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton,
-
-                DataSource = AppData.Instance.Categories.Values.ToList(),
+                DataSource = categoryList,
                 DisplayMember = nameof(CategoryRec.Name),
                 ValueMember = nameof(CategoryRec.Id)
-            };
+            });
 
-            Grid.Columns.Add(colCategory);
-
-            // 支払方法
+            // --- 支払方法 ---
             var colPayment = new DataGridViewComboBoxColumn
             {
                 Name = nameof(TransactionRec.PaymentMethod),
@@ -95,19 +99,20 @@ namespace MoneyTrackApp.Controls
             colPayment.Items.AddRange(AppText.PaymentMethod_Cash, AppText.PaymentMethod_CreditCard);
             Grid.Columns.Add(colPayment);
 
-            // 金額
+            // --- 金額 ---
             Grid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = nameof(TransactionRec.Amount),
                 HeaderText = AppText.Column_Amount,
+                Width = 130,
                 DefaultCellStyle = new DataGridViewCellStyle
                 {
                     Alignment = DataGridViewContentAlignment.MiddleRight,
                     Format = "N0"
-                },
-                Width = 130
+                }
             });
 
+            // --- ヘッダー書式 ---
             var headerFont = new Font("MS Gothic", 9, FontStyle.Bold);
             foreach (DataGridViewColumn col in Grid.Columns)
             {
@@ -121,52 +126,59 @@ namespace MoneyTrackApp.Controls
             AttachNumericOnly(nameof(TransactionRec.Amount));
         }
 
-        protected override void RegisterEvents()
+        /// <summary>
+        /// カテゴリコンボボックス用のリストを作成する。
+        /// 先頭に「未設定(Id=0)」、続いて Expense のカテゴリのみを追加。
+        /// </summary>
+        private static List<CategoryRec> BuildExpenseCategoryListWithUnset()
         {
-            Grid.CellEndEdit += (s, e) =>
+            var list = new List<CategoryRec>
             {
-                if (e.RowIndex < 0) return;
-
-                // 編集後の行データをUIから取得
-                var newRec = ReadRow(Grid.Rows[e.RowIndex]);
-                if (newRec == null) return;
-
-                // AppData側の元データを取得（初回ロード時はDBと同じ状態）
-                var oldRec = CurrentBook.GetTransactionById(newRec.Id);
-
-                // --- 新規行の場合（AppDataにまだ存在しない） ---
-                if (oldRec == null)
+                new CategoryRec
                 {
-                    // 新規データとしてAppDataへ登録
-                    SaveTransactionToAppData(newRec);
-                    RowEdited?.Invoke(this, new TransactionRowEventArgs(newRec, e.RowIndex));
-                    return;
+                    Id = 0,
+                    Name = "未設定",
+                    Type = TransactionRec.TransactionType.Expense
                 }
-
-                // --- 既存行の場合 ---
-                // 既に編集済み（IsEdited = true）なら、DBとの差分が必ず存在するため、比較不要
-                if (!oldRec.IsEdited)
-                {
-                    // まだ未編集の場合のみ、AppDataの値（= DBの値）と比較する
-                    if (!HasTransactionChanged(oldRec, newRec))
-                    {
-                        // 値に変更がないため、何もしない
-                        return;
-                    }
-                }
-
-                // --- 変更がある場合 ---
-                // AppData へ保存（DB更新 or キャッシュ更新）
-                SaveTransactionToAppData(newRec);
-
-                // UI側へ編集通知イベントを発火
-                RowEdited?.Invoke(this, new TransactionRowEventArgs(newRec, e.RowIndex));
             };
 
-            // Deleteキーで削除
+            var expenseCats = AppData.Instance.Categories.Values
+                .Where(c => c.Type == TransactionRec.TransactionType.Expense)
+                .OrderBy(c => c.Name);
+
+            list.AddRange(expenseCats);
+            return list;
+        }
+
+        protected override void RegisterEvents()
+        {
+            // --- Khi kết thúc edit ---
+            Grid.CellEndEdit += (s, e) =>
+            {
+                if (Grid.IsCurrentCellInEditMode)
+                    Grid.EndEdit();
+            };
+
+            // --- Khi ComboBox thay đổi giá trị ---
+            Grid.CurrentCellDirtyStateChanged += (s, e) =>
+            {
+                if (Grid.IsCurrentCellDirty)
+                    Grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            };
+
+            // --- Khi focus sang cell khác: KAKUTEI ---
+            Grid.CellValidating += (s, e) =>
+            {
+                if (Grid.IsCurrentCellInEditMode)
+                    Grid.EndEdit();
+            };
+
+            // --- Deleteキー削除 ---
             Grid.KeyDown += (s, e) =>
             {
-                if (e.KeyCode == Keys.Delete && Grid.CurrentRow != null && !Grid.CurrentRow.IsNewRow)
+                if (e.KeyCode == Keys.Delete &&
+                    Grid.CurrentRow != null &&
+                    !Grid.CurrentRow.IsNewRow)
                 {
                     var result = MessageBox.Show(
                         AppText.Message_DeleteConfirm,
@@ -188,49 +200,28 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 取引レコードに変更があるかどうかを判定します。
+        /// カテゴリ列の DataSource を最新の AppData.Categories に再設定する。
+        /// ・未設定(Id=0) を必ず先頭に追加
+        /// ・Expense のカテゴリのみ表示
         /// </summary>
-        /// <param name="oldRec">AppData側の元データ（= DBの値）</param>
-        /// <param name="newRec">UI編集後のデータ</param>
-        /// <returns>変更がある場合は true</returns>
-        private bool HasTransactionChanged(TransactionRec oldRec, TransactionRec newRec)
+        public void RefreshCategoryColumn()
         {
-            if (oldRec == null || newRec == null)
-                return true;
+            var col = Grid.Columns[nameof(TransactionRec.CategoryId)] as DataGridViewComboBoxColumn;
+            if (col == null) return;
 
-            // IDは比較不要（常に同じIDで来るため）
-            if (oldRec.BookID != newRec.BookID) return true;
-            if (oldRec.Date != newRec.Date) return true;
-            if (oldRec.ItemName != newRec.ItemName) return true;
-            if (oldRec.CategoryId != newRec.CategoryId) return true;
-            if (oldRec.PaymentMethod != newRec.PaymentMethod) return true;
-            if (oldRec.Amount != newRec.Amount) return true;
-            if (oldRec.Type != newRec.Type) return true;
+            col.DataSource = BuildExpenseCategoryListWithUnset();
+            col.DisplayMember = nameof(CategoryRec.Name);
+            col.ValueMember = nameof(CategoryRec.Id);
 
-            // CreatedAt は作成時刻なので比較不要
-            // UpdatedAt は保存処理で必ず更新されるので比較不要
-
-            return false;
+            Grid.Refresh();
         }
 
-        private void DrawRowHeaderNumber(object sender, DataGridViewCellPaintingEventArgs e)
-        {
-            if (e.RowIndex >= 0 && e.ColumnIndex == -1)
-            {
-                e.PaintBackground(e.CellBounds, true);
-                TextRenderer.DrawText(
-                    e.Graphics,
-                    (e.RowIndex + 1).ToString(),
-                    e.CellStyle.Font,
-                    e.CellBounds,
-                    e.CellStyle.ForeColor,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-                e.Handled = true;
-            }
-        }
-
+        // ============================================================
+        //  新規行追加
+        // ============================================================
         /// <summary>
-        /// 新しい取引行を追加し、AppDataにも追加。
+        /// 新しい取引行を追加する。
+        /// カテゴリは常に「未設定 (0)」、Type は Expense で開始する。
         /// </summary>
         public void AddNewRow()
         {
@@ -239,30 +230,29 @@ namespace MoneyTrackApp.Controls
                 var month = AppState.Instance.CurrentMonth;
                 var firstDay = new DateTime(month.Year, month.Month, 1);
 
-                var firstCategoryId = AppData.Instance.Categories.Keys.First();
-
                 var rec = new TransactionRec
                 {
                     BookID = CurrentBook.BookID,
                     Date = firstDay,
                     ItemName = string.Empty,
-                    CategoryId = firstCategoryId,
+                    CategoryId = 0,                                  // 未設定
                     PaymentMethod = AppText.PaymentMethod_Cash,
-                    Amount = 0
+                    Amount = 0,
+                    Type = TransactionRec.TransactionType.Expense    // Expense 固定
                 };
 
                 SaveTransactionToAppData(rec);
 
-                int rowIndex = Grid.Rows.Add(
+                int idx = Grid.Rows.Add(
                     rec.Date.ToString("yyyy-MM-dd"),
                     rec.ItemName,
                     rec.CategoryId,
                     rec.PaymentMethod,
-                    rec.Amount);
+                    rec.Amount
+                );
 
-                Grid.Rows[rowIndex].Tag = rec;
-
-                Grid.CurrentCell = Grid.Rows[rowIndex].Cells[nameof(TransactionRec.ItemName)];
+                Grid.Rows[idx].Tag = rec;
+                Grid.CurrentCell = Grid.Rows[idx].Cells[nameof(TransactionRec.ItemName)];
                 Grid.BeginEdit(true);
             });
         }
@@ -270,6 +260,10 @@ namespace MoneyTrackApp.Controls
         public void LoadFromAppData()
         {
             if (CurrentBook == null) return;
+
+            // Chỉ EndEdit, không đổi CurrentCell, không DoEvents
+            if (Grid.IsCurrentCellInEditMode)
+                Grid.EndEdit();
 
             ExecuteBatch(() =>
             {
@@ -293,135 +287,212 @@ namespace MoneyTrackApp.Controls
                         .Where(t => !t.IsDeleted);
                 }
 
+                var categoryCol =
+                    (DataGridViewComboBoxColumn)Grid.Columns[nameof(TransactionRec.CategoryId)];
+
+                var validCategoryIds = ((IEnumerable<CategoryRec>)categoryCol.DataSource)
+                                        .Select(c => c.Id)
+                                        .ToHashSet();
+
                 foreach (var t in list.OrderBy(t => t.Date))
                 {
+                    int catId = t.CategoryId ?? 0;
+
+                    if (!validCategoryIds.Contains(catId))
+                    {
+                        t.CategoryId = 0;
+                        t.IsEdited = true;
+                        t.UpdatedAt = DateTime.Now;
+                        catId = 0;
+                    }
+
                     int idx = Grid.Rows.Add(
                         t.Date.ToString("yyyy-MM-dd"),
                         t.ItemName,
-                        t.CategoryId,
+                        catId,
                         t.PaymentMethod,
-                        t.Amount);
+                        t.Amount
+                    );
 
                     Grid.Rows[idx].Tag = t;
-                    Console.WriteLine("CELL VALUE = " + t.CategoryId);
                 }
             });
         }
 
-        /// <summary>
-        /// AppDataにのみ反映（DB保存は行わない）。
-        /// </summary>
+        // ============================================================
+        //  AppData 操作
+        // ============================================================
         private void SaveTransactionToAppData(TransactionRec rec)
         {
             if (CurrentBook == null) return;
 
-            int ym = rec.Date.Year * 100 + rec.Date.Month;
-            var monthRec = CurrentBook.GetOrLoadMonth(ym);
+            int newYm = rec.Date.Year * 100 + rec.Date.Month;
 
-            // 既存データをIDで探す
-            var existing = monthRec.Transactions.FirstOrDefault(x => x.Id == rec.Id);
+            // --- 1. Tìm tháng cũ (month chứa transaction hiện tại) ---
+            int oldYm = 0;
+            MonthRec oldMonth = null;
 
-            if (existing == null)
+            foreach (var m in CurrentBook.GetAllMonths())
             {
-                // 新規の場合（ID未設定なら仮ID発行）
-                if (rec.Id == 0)
+                var existing = m.Transactions.FirstOrDefault(t => t.Id == rec.Id);
+                if (existing != null)
                 {
-                    rec.Id = CurrentBook.GenerateNewTemporaryTransactionID();
+                    oldYm = m.YearMonth;
+                    oldMonth = m;
+                    break;
                 }
-                monthRec.Transactions.Add(rec);
             }
-            else
+
+            // --- 2. Nếu transaction hoàn toàn mới (chưa nằm trong tháng nào) ---
+            if (oldMonth == null)
             {
-                // 既存レコードを直接更新（参照渡し）
+                var newMonth = CurrentBook.GetOrLoadMonth(newYm);
+
+                if (rec.Id == 0)
+                    rec.Id = CurrentBook.GenerateNewTemporaryTransactionID();
+
+                newMonth.Transactions.Add(rec);
+                return;
+            }
+
+            // --- 3. Nếu tháng KHÔNG đổi → update bình thường ---
+            if (oldYm == newYm)
+            {
+                var existing = oldMonth.Transactions.First(t => t.Id == rec.Id);
+
                 existing.Date = rec.Date;
                 existing.ItemName = rec.ItemName;
                 existing.CategoryId = rec.CategoryId;
                 existing.PaymentMethod = rec.PaymentMethod;
                 existing.Amount = rec.Amount;
+                existing.Type = rec.Type;
+
                 if (existing.Id > 0)
-                {
                     existing.IsEdited = true;
-                }
+
+                return;
             }
+
+            // --- 4. THÁNG ĐÃ THAY ĐỔI → DI CHUYỂN TRANSACTION ---
+            var oldRec = oldMonth.Transactions.First(t => t.Id == rec.Id);
+
+            // Xóa khỏi tháng cũ
+            oldMonth.Transactions.Remove(oldRec);
+
+            // Thêm vào tháng mới
+            var newMonth2 = CurrentBook.GetOrLoadMonth(newYm);
+            newMonth2.Transactions.Add(rec);
+
+            rec.IsEdited = true;
+            rec.UpdatedAt = DateTime.Now;
         }
 
-        /// <summary>
-        /// AppDataから削除（DBは変更しない）。
-        /// </summary>
-        /// <summary>
-        /// トランザクションをAppData上で削除扱いとする（DBは変更しない）。
-        /// 物理削除は行わず、IsDeletedフラグを立てることで後続の保存処理でDB削除を行う。
-        /// </summary>
         private void DeleteTransactionFromAppData(TransactionRec rec)
         {
             if (CurrentBook == null) return;
 
             int ym = rec.Date.Year * 100 + rec.Date.Month;
-            var monthRec = CurrentBook.GetOrLoadMonth(ym);
+            var month = CurrentBook.GetOrLoadMonth(ym);
 
-            // 対象レコードを取得
-            var existing = monthRec.Transactions.FirstOrDefault(t => t.Id == rec.Id);
+            var existing = month.Transactions.FirstOrDefault(t => t.Id == rec.Id);
             if (existing != null)
             {
-                // ソフトデリートフラグを設定（メモリ上のみ）
                 existing.IsDeleted = true;
-
-                // 更新日時を記録（必要に応じて）
                 existing.UpdatedAt = DateTime.Now;
             }
         }
 
-        /// <summary>
-        /// グリッド行のセル値を読み取り、
-        /// 編集後の内容を持った TransactionRec のコピーを生成して返します。
-        /// 元データ（row.Tag）は書き換えません。
-        /// </summary>
-        /// <param name="row">読み取り対象の DataGridViewRow</param>
-        /// <returns>編集後の値を反映した新しい TransactionRec</returns>
+        // ============================================================
+        //  差分判定
+        // ============================================================
+        private bool HasTransactionChanged(TransactionRec oldRec, TransactionRec newRec)
+        {
+            if (oldRec.BookID != newRec.BookID) return true;
+            if (oldRec.Date != newRec.Date) return true;
+            if (oldRec.ItemName != newRec.ItemName) return true;
+            if (oldRec.CategoryId != newRec.CategoryId) return true;
+            if (oldRec.PaymentMethod != newRec.PaymentMethod) return true;
+            if (oldRec.Amount != newRec.Amount) return true;
+            if (oldRec.Type != newRec.Type) return true;
+
+            return false;
+        }
+
+        // ============================================================
+        //  グリッド → TransactionRec
+        // ============================================================
         private static TransactionRec ReadRow(DataGridViewRow row)
         {
-            // AppData に保持されている元レコード（参照）を取得
             var original = row.Tag as TransactionRec;
             if (original == null) return null;
 
-            // 元データを壊さないよう、まずはコピーを作成する
             var rec = new TransactionRec
             {
-                Id = original.Id,              // 主キーはそのままコピー
-                BookID = original.BookID,      // 同一ブックのためBookIDもコピー
+                Id = original.Id,
+                BookID = original.BookID,
                 CreatedAt = original.CreatedAt,
                 UpdatedAt = original.UpdatedAt,
                 IsEdited = original.IsEdited,
                 IsDeleted = original.IsDeleted
             };
 
-            // 以下、グリッド上のセル値をコピーへ反映する
-
-            // 日付
             rec.Date = DateTime.TryParse(
                 row.Cells[nameof(TransactionRec.Date)].Value?.ToString(),
                 out var d
             ) ? d : DateTime.Today;
 
-            // 品目名
             rec.ItemName = row.Cells[nameof(TransactionRec.ItemName)].Value?.ToString() ?? "";
 
-            // 支払方法
             rec.PaymentMethod = row.Cells[nameof(TransactionRec.PaymentMethod)].Value?.ToString()
                                 ?? AppText.PaymentMethod_Cash;
 
-            // カテゴリ
-            rec.CategoryId = Convert.ToInt32(
-                row.Cells[nameof(TransactionRec.CategoryId)].Value ?? 0
-            );
+            // --- カテゴリID補正（存在しない値は 0=未設定 に落とす）---
+            var rawValue = row.Cells[nameof(TransactionRec.CategoryId)].Value;
+            int catId;
+            if (rawValue == null || rawValue == DBNull.Value || !int.TryParse(rawValue.ToString(), out catId))
+            {
+                catId = 0;
+            }
 
-            // 金額
+            var combo = (DataGridViewComboBoxColumn)row.DataGridView
+                .Columns[nameof(TransactionRec.CategoryId)];
+
+            var validIds = ((IEnumerable<CategoryRec>)combo.DataSource)
+                            .Select(c => c.Id)
+                            .ToHashSet();
+
+            if (!validIds.Contains(catId))
+            {
+                catId = 0;
+            }
+
+            rec.CategoryId = catId;
+
             rec.Amount = decimal.TryParse(
                 row.Cells[nameof(TransactionRec.Amount)].Value?.ToString(),
                 out var a
             ) ? a : 0;
 
+            // このグリッドでは常に Expense を扱う
+            rec.Type = TransactionRec.TransactionType.Expense;
+
             return rec;
+        }
+
+        private void DrawRowHeaderNumber(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex == -1)
+            {
+                e.PaintBackground(e.CellBounds, true);
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    (e.RowIndex + 1).ToString(),
+                    e.CellStyle.Font,
+                    e.CellBounds,
+                    Color.Black,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                e.Handled = true;
+            }
         }
     }
 

@@ -1,5 +1,4 @@
-﻿// BudgetRec.cs
-using System;
+﻿using System;
 
 namespace MoneyTrack.Models
 {
@@ -50,6 +49,18 @@ namespace MoneyTrack.Models
         public DateTime UpdatedAt { get; set; }
 
         /// <summary>
+        /// 繰り返し予算から生成された行かどうか。
+        /// true の場合、RecurringBudgets テーブルの定義に基づき自動生成された予算。
+        /// </summary>
+        public bool IsRecurring { get; set; }
+
+        /// <summary>
+        /// 対応する繰り返し予算ID。
+        /// 手入力の予算（単月予算）の場合は null。
+        /// </summary>
+        public int? RecurringId { get; set; }
+
+        /// <summary>
         /// 上限を超過している場合は true。
         /// </summary>
         public bool IsOverBudget
@@ -74,6 +85,8 @@ namespace MoneyTrack.Models
             this.UsedAmount = 0;
             this.CreatedAt = DateTime.Now;
             this.UpdatedAt = DateTime.Now;
+            this.IsRecurring = false;
+            this.RecurringId = null;
         }
     }
 }

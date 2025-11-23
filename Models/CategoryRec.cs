@@ -26,6 +26,11 @@ namespace MoneyTrack.Models
         public TransactionType Type { get; set; }
 
         /// <summary>
+        /// BookID
+        /// </summary>
+        public int BookID { get; set; }
+
+        /// <summary>
         /// デフォルトコンストラクタ。
         /// </summary>
         public CategoryRec()

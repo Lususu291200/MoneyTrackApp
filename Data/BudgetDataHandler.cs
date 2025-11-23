@@ -1,5 +1,4 @@
-﻿// BudgetDataHandler.cs
-using System;
+﻿using System;
 using Microsoft.Data.Sqlite;
 using MoneyTrack.Models;
 
@@ -7,7 +6,7 @@ namespace MoneyTrack.Data
 {
     /// <summary>
     /// 予算データ（Budgetsテーブル）の入出力を担当するハンドラ。
-    /// MonthRec.Budgets とDBを同期させる。
+    /// MonthRec.Budgets と DB を同期させる。
     /// </summary>
     public class BudgetDataHandler : IDataHandler
     {
@@ -22,7 +21,7 @@ namespace MoneyTrack.Data
         /// <param name="appData">AppDataインスタンス</param>
         public BudgetDataHandler(AppData appData)
         {
-            _appData = appData;
+            _appData = appData ?? throw new ArgumentNullException(nameof(appData));
         }
 
         /// <summary>
@@ -32,7 +31,7 @@ namespace MoneyTrack.Data
         {
             const string sql = @"
                 SELECT Id, YearMonth, BookID, CategoryId, LimitAmount, UsedAmount, CreatedAt, UpdatedAt
-                FROM Budgets;";
+                  FROM Budgets;";
 
             using (var cmd = new SqliteCommand(sql, conn))
             using (var reader = cmd.ExecuteReader())
@@ -63,7 +62,9 @@ namespace MoneyTrack.Data
                             ? 0
                             : Convert.ToDecimal(reader.GetDouble(reader.GetOrdinal("UsedAmount"))),
                         CreatedAt = DateTime.Parse(reader.GetString(reader.GetOrdinal("CreatedAt"))),
-                        UpdatedAt = DateTime.Parse(reader.GetString(reader.GetOrdinal("UpdatedAt")))
+                        UpdatedAt = DateTime.Parse(reader.GetString(reader.GetOrdinal("UpdatedAt"))),
+                        IsRecurring = false,
+                        RecurringId = null
                     };
 
                     month.AddBudget(rec);
@@ -74,6 +75,7 @@ namespace MoneyTrack.Data
         /// <summary>
         /// AppData内の全てのBudgetRecをBudgetsテーブルへ保存する。
         /// 単純化のため、いったん全削除してから再INSERTする。
+        /// 繰り返し予算から自動生成された行（IsRecurring == true）は DB に保存しない。
         /// </summary>
         public void Save(SqliteConnection conn, SqliteTransaction tran)
         {
@@ -88,6 +90,12 @@ namespace MoneyTrack.Data
                 {
                     foreach (var budget in month.Budgets)
                     {
+                        // 繰り返し予算から自動生成された行は Budgets テーブルには保存しない
+                        if (budget.IsRecurring)
+                        {
+                            continue;
+                        }
+
                         InsertBudget(conn, tran, budget);
                     }
                 }
