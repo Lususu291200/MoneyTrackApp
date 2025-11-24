@@ -119,23 +119,21 @@ namespace MoneyTrack.Forms
         /// 「OK」ボタン押下時の処理。
         /// 入力チェック → 変更有無チェック → 保存確認 → AppData & DB 反映。
         /// </summary>
-        /// <param name="sender">イベント送信元</param>
-        /// <param name="e">イベント引数</param>
         private void btnOK_Click(object sender, EventArgs e)
         {
-            // 入力チェック（カテゴリ）
+            // --- カテゴリタブの入力チェック ---
             if (!ValidateCategoryTab())
             {
                 return;
             }
 
-            // 入力チェック（予算）
+            // --- 予算タブの入力チェック ---
             if (!ValidateYosanTab())
             {
                 return;
             }
 
-            // 変更有無の判定
+            // --- 変更有無の判定 ---
             bool categoryChanged = _categoryGrid.HasChanged();
             bool yosanChanged = _yosanGrid.HasChanged();
 
@@ -146,7 +144,7 @@ namespace MoneyTrack.Forms
                 return;
             }
 
-            // 保存確認
+            // --- 保存確認 ---
             DialogResult result = MessageBox.Show(
                 "カテゴリおよび予算の変更内容を保存すると、\n" +
                 "関連する取引データや予算データもあわせて保存されます。\n\n" +
@@ -160,14 +158,13 @@ namespace MoneyTrack.Forms
                 return;
             }
 
-            // AppData への反映
+            // --- AppData へ反映 ---
             _categoryGrid.ApplyToAppData();
             _yosanGrid.ApplyToAppData();
 
-            // カテゴリ種別変更による取引の不整合を補正
-            FixInvalidTransactionCategoriesBeforeSave();
+            // Autofix 廃止のため、ここでは取引カテゴリ補正を行わない
 
-            // DB 保存
+            // --- DB 保存 ---
             _dataManager.SaveAll();
 
             this.DialogResult = DialogResult.OK;
@@ -204,48 +201,6 @@ namespace MoneyTrack.Forms
                 return false;
             }
             return true;
-        }
-
-        /// <summary>
-        /// Category が Expense から Income に変更された場合など、
-        /// 取引レコード側の CategoryId を補正する。
-        /// </summary>
-        private void FixInvalidTransactionCategoriesBeforeSave()
-        {
-            var categories = AppData.Instance.Categories;
-            BookRec book = AppData.Instance.CurrentBook;
-            if (book == null) return;
-
-            foreach (MonthRec month in book.GetAllMonths())
-            {
-                foreach (TransactionRec t in month.Transactions)
-                {
-                    if (t.IsDeleted) continue;
-
-                    int catId = t.CategoryId.HasValue ? t.CategoryId.Value : 0;
-
-                    // 0 = 未設定 → 常にOK
-                    if (catId == 0) continue;
-
-                    // カテゴリが存在しない → 削除された → 未設定へ
-                    if (!categories.ContainsKey(catId))
-                    {
-                        t.CategoryId = 0;
-                        t.IsEdited = true;
-                        t.UpdatedAt = DateTime.Now;
-                        continue;
-                    }
-
-                    // カテゴリは存在するが、種別が Income になった → 未設定へ
-                    CategoryRec cat = categories[catId];
-                    if (cat.Type != TransactionRec.TransactionType.Expense)
-                    {
-                        t.CategoryId = 0;
-                        t.IsEdited = true;
-                        t.UpdatedAt = DateTime.Now;
-                    }
-                }
-            }
         }
 
         /// <summary>

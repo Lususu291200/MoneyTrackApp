@@ -4,106 +4,79 @@ using MoneyTrack.Models;
 using MoneyTrackApp.Controls;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Windows.Forms.DataVisualization.Charting;
+using static MoneyTrack.Models.TransactionRec;
 
 namespace MoneyTrack.Forms
 {
     /// <summary>
-    /// メインフォーム
+    /// 家計データの集計・表示を行うメインフォーム
     /// </summary>
     public partial class SokatsuForm : Form
     {
         /// <summary>
-        /// マイングリッド
+        /// 取引一覧グリッド
         /// </summary>
         private TransactionGrid TransactionGrid;
 
         /// <summary>
-        /// コンストラクタ
+        /// フォーム初期化
         /// </summary>
         public SokatsuForm()
         {
             InitializeComponent();
-
-            // グリッドの初期化
             InitializeTransactionGrid();
-
-            // イベント設定
             RegisterEvents();
-
-            // 画面更新
-            SokatsuFormRefresh();
+            RefreshAll(true);
         }
 
         /// <summary>
-        /// TransactionGridを生成してpanelTransactionGridに配置する。
+        /// 取引グリッドをパネルに配置する
         /// </summary>
         private void InitializeTransactionGrid()
         {
-            // 既存のコントロールをクリア
             panelTransactionGrid.Controls.Clear();
-
-            // TransactionGridを作成して全体にフィットさせる
-            var grid = new TransactionGrid()
-            {
-                Dock = DockStyle.Fill
-            };
-
-            // パネルに追加
-            panelTransactionGrid.Controls.Add(grid);
-
-            // フィールドに保持
-            TransactionGrid = grid;
+            TransactionGrid = new TransactionGrid { Dock = DockStyle.Fill };
+            panelTransactionGrid.Controls.Add(TransactionGrid);
         }
 
         /// <summary>
-        /// イベント設定
+        /// フォーム内のイベントを登録する
         /// </summary>
         private void RegisterEvents()
         {
-            // 当月の更新
-            dtpThisMonth.ValueChanged += (s, e) => SokatsuFormRefresh();
-
+            dtpThisMonth.ValueChanged += (s, e) =>
+            {
+                if (!AppState.Instance.IsDisplayAllMonth)
+                {
+                    RefreshAll();
+                }
+            };
             TransactionGrid.RowEdited += OnTransactionRowEdited;
-            // … ここにイベント設定
         }
 
+        /// <summary>
+        /// 行編集完了時の処理
+        /// </summary>
         private void OnTransactionRowEdited(object sender, TransactionRowEventArgs e)
         {
+            if (AppState.Instance.IsDisplayAllMonth)
+            {
+                LoadGridFromAppData();
+                return;
+            }
             var rec = e.Data;
-
-            // 1) Cập nhật tháng hiện tại theo ngày mới
             dtpThisMonth.Value = rec.Date;
             AppState.Instance.CurrentMonth = rec.Date;
-
-            // 2) Load lại grid theo tháng mới
-            TransactionGrid.LoadFromAppData();
-            this.Refresh();
+            LoadGridFromAppData();
         }
 
         /// <summary>
-        /// 当月の更新
-        /// </summary>
-        private void RefreshCurrentMonth()
-        {
-            AppState.Instance.CurrentMonth = dtpThisMonth.Value;
-        }
-
-        /// <summary>
-        /// ボタンのクリックを制御するメソッド。
+        /// ボタンとメニューの共通クリック処理
         /// </summary>
         private void ControlButtonClick(object sender, EventArgs e)
         {
-            if (!(sender is Button || sender is ToolStripMenuItem || sender is ToolStripItem)) return;
-
             string name = string.Empty;
 
             if (sender is Button btn) name = btn.Name;
@@ -113,11 +86,10 @@ namespace MoneyTrack.Forms
             switch (name)
             {
                 case "btnAddTransaction":
-                    OnAddButtonClicked();
+                    TransactionGrid?.AddNewRow();
                     break;
-
                 case "MnuShowAllTransactions":
-                    OnShowAllTransactionsClick();
+                    ToggleShowAll();
                     break;
                 case "btnSave":
                     Save();
@@ -125,167 +97,235 @@ namespace MoneyTrack.Forms
                 case "btnSetting":
                     OpenSetting();
                     break;
+                case "btnIncome":
+                    OpenIncomeForm();
+                    break;
+                case "btnFind":
+                    ApplyFilter();
+                    break;
+                case "btnKaizyo":
+                    ClearFilter();
+                    break;
+
             }
         }
 
         /// <summary>
-        /// 支出追加ボタンクリック
-        /// </summary>
-        private void OnAddButtonClicked()
-        {
-            TransactionGrid.AddNewRow();
-        }
-
-        /// <summary>
-        /// 保存
+        /// 取引データの保存処理
         /// </summary>
         private void Save()
         {
             try
             {
-                // 接続文字列を取得
-                string connectionString = DatabaseConfig.GetConnectionString();
-
-                // DataManagerを生成し、トランザクションハンドラを登録
-                var manager = new DataManager(connectionString);
+                string cs = DatabaseConfig.GetConnectionString();
+                var manager = new DataManager(cs);
                 manager.AddHandler(new TransactionDataHandler(AppData.Instance));
-
-                // すべてのデータを保存
                 manager.SaveAll();
-
                 MessageBox.Show("データを保存しました。", "保存完了", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"データ保存中にエラーが発生しました。\n{ex.Message}", "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("データ保存中にエラーが発生しました。\n" + ex.Message, "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         /// <summary>
-        /// 設定画面を開く。
-        /// OK が押された場合は Category の再読み込みと画面更新を行う。
+        /// 設定画面を開き、必要に応じて再読み込みする
         /// </summary>
         private void OpenSetting()
         {
-            string connectionString = DatabaseConfig.GetConnectionString();
-
-            using (var dlg = new SettingForm(connectionString))
+            string cs = DatabaseConfig.GetConnectionString();
+            using (var dlg = new SettingForm(cs))
             {
-                var result = dlg.ShowDialog(this);
-
-                if (result == DialogResult.OK)
+                if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
-                    // --- SettingForm 側で SaveAll 済み ---
-                    // → 最新のカテゴリを AppData へ再読み込みする
-                    var manager = new DataManager(connectionString);
+                    var manager = new DataManager(cs);
                     manager.AddHandler(new CategoryDataHandler(AppData.Instance));
                     manager.LoadAll();
-
-                    // カテゴリ削除で不整合があれば補正し保存
-                    RefreshAfterSetting();
+                    RefreshAll(true);
                 }
             }
         }
 
         /// <summary>
-        /// 設定画面の変更後に呼ばれる。
-        /// ・削除されたカテゴリを参照している取引を「未設定(0)」へ補正
-        /// ・補正した場合、DB へ即時反映
-        /// ・画面のコンボボックスを再バインドして完全同期させる
+        /// 収入入力画面を開き、更新があれば再読み込みする
         /// </summary>
-        private void RefreshAfterSetting()
+        private void OpenIncomeForm()
         {
-            // ---- 1. 削除済みカテゴリを参照している取引を修正 ----
-            bool hasFix = FixInvalidTransactionCategories();
-
-            if (hasFix)
+            string cs = DatabaseConfig.GetConnectionString();
+            using (var dlg = new IncomeForm(cs))
             {
-                // トランザクションのみ再保存（カテゴリは SettingForm で保存済み）
-                string connectionString = DatabaseConfig.GetConnectionString();
-                var manager = new DataManager(connectionString);
-                manager.AddHandler(new TransactionDataHandler(AppData.Instance));
-                manager.SaveAll();
-            }
-
-            // ---- 2. Grid を最新状態に再読み込み ----
-            TransactionGrid.LoadFromAppData();
-
-            // ---- 3. カテゴリ列の DataSource を再セット (重要!!) ----
-            TransactionGrid.RefreshCategoryColumn();
-
-            // ---- 4. 画面再描画 ----
-            this.Refresh();
-        }
-
-        /// <summary>
-        /// Sửa các transaction có CategoryId không hợp lệ
-        /// hoặc Category đã đổi sang Income.
-        /// </summary>
-        private bool FixInvalidTransactionCategories()
-        {
-            var categories = AppData.Instance.Categories;
-            var book = AppData.Instance.CurrentBook;
-            bool hasFix = false;
-
-            foreach (var month in book.GetAllMonths())
-            {
-                foreach (var t in month.Transactions)
+                if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
-                    if (t.IsDeleted) continue;
-
-                    int catId = t.CategoryId ?? 0;
-
-                    // 0 luôn OK
-                    if (catId == 0) continue;
-
-                    // Nếu category không tồn tại → ép 0
-                    if (!categories.ContainsKey(catId))
-                    {
-                        t.CategoryId = 0;
-                        t.IsEdited = true;
-                        t.UpdatedAt = DateTime.Now;
-                        hasFix = true;
-                        continue;
-                    }
-
-                    // Category tồn tại nhưng đã đổi sang Income → ép 0
-                    var cat = categories[catId];
-                    if (cat.Type != TransactionRec.TransactionType.Expense)
-                    {
-                        t.CategoryId = 0;
-                        t.IsEdited = true;
-                        t.UpdatedAt = DateTime.Now;
-                        hasFix = true;
-                    }
+                    var manager = new DataManager(cs);
+                    manager.AddHandler(new TransactionDataHandler(AppData.Instance));
+                    manager.LoadAll();
+                    RefreshAll(true);
                 }
             }
-
-            return hasFix;
         }
 
         /// <summary>
-        /// 
+        /// 全月表示モードの切り替え処理
         /// </summary>
-        private void OnShowAllTransactionsClick()
+        private void ToggleShowAll()
         {
-            if (MnuShowAllTransactions.Checked)
+            TransactionRec last = TransactionGrid?.CommitCurrentRow();
+            bool showAll = MnuShowAllTransactions.Checked;
+
+            AppState.Instance.IsDisplayAllMonth = showAll;
+            dtpThisMonth.Enabled = !showAll;
+
+            if (!showAll)
             {
-                dtpThisMonth.Enabled = false;
-                AppState.Instance.IsDisplayAllMonth = true;
+                if (last != null)
+                {
+                    dtpThisMonth.Value = last.Date;
+                    AppState.Instance.CurrentMonth = last.Date;
+                }
+                else
+                {
+                    AppState.Instance.CurrentMonth = dtpThisMonth.Value;
+                }
             }
-            // TODO: Thêm xử lý trong AppState rằng đang hiển thị nhiều.
-            // Nếu đang hiển thị nhiều thì box ngày tháng được hiển thị nhiều tháng. 
-            // Không set min max. Sửa method InitializeEditingControl trong class Cell
+            LoadGridFromAppData();
         }
 
         /// <summary>
-        /// 画面更新
+        /// フィルタ処理の基準となる取引一覧を取得する。
+        /// 全月表示か当月表示かに応じて AppData から取得する。
+        /// Expense のみ対象とする。
         /// </summary>
-        private void SokatsuFormRefresh()
+        private List<TransactionRec> GetBaseList()
         {
-            RefreshCurrentMonth();
+            if (AppState.Instance.IsDisplayAllMonth)
+            {
+                return AppData.Instance.CurrentBook
+                    .GetAllMonths()
+                    .SelectMany(m => m.Transactions)
+                    .Where(t => !t.IsDeleted &&
+                                t.Type == TransactionRec.TransactionType.Expense)
+                    .ToList();
+            }
+            else
+            {
+                int ym = AppState.Instance.CurrentMonth.Year * 100 +
+                         AppState.Instance.CurrentMonth.Month;
+
+                return AppData.Instance.CurrentBook
+                    .GetOrLoadMonth(ym)
+                    .Transactions
+                    .Where(t => !t.IsDeleted &&
+                                t.Type == TransactionRec.TransactionType.Expense)
+                    .ToList();
+            }
+        }
+
+        /// <summary>
+        /// 画面の検索条件に基づいて取引一覧をフィルタし、
+        /// TransactionGrid へ表示する。
+        /// </summary>
+        private void ApplyFilter()
+        {
+            var list = GetBaseList();
+
+            // 購入項目名
+            string name = textBoxItemsName.Text.Trim();
+            if (name != "")
+            {
+                list = list.Where(t => t.ItemName.Contains(name)).ToList();
+            }
+
+            // 金額下限
+            if (decimal.TryParse(txtMoneyMin.Text, out var min))
+            {
+                list = list.Where(t => t.Amount >= min).ToList();
+            }
+
+            // 金額上限
+            if (decimal.TryParse(txtMoneyMax.Text, out var max))
+            {
+                list = list.Where(t => t.Amount <= max).ToList();
+            }
+
+            // 日付範囲
+            DateTime start = dtpStartDay.Value.Date;
+            DateTime end = dtpEndDay.Value.Date;
+
+            list = list.Where(t => t.Date.Date >= start &&
+                                   t.Date.Date <= end).ToList();
+
+            // 支払方法
+            bool useCash = chkPayCash.Checked;
+            bool useCredit = chkPayCredit.Checked;
+
+            if (useCash || useCredit)
+            {
+                list = list.Where(t =>
+                    (useCash && t.PaymentMethod == AppText.PaymentMethod_Cash) ||
+                    (useCredit && t.PaymentMethod == AppText.PaymentMethod_CreditCard)
+                ).ToList();
+            }
+
+            // カテゴリ
+            var selectedCats = ccbCategories.GetCheckedItems();
+            if (selectedCats.Count > 0)
+            {
+                var dict = AppData.Instance.Categories
+                            .Where(x => x.Value.Type == TransactionRec.TransactionType.Expense)
+                            .ToDictionary(x => x.Value.Name, x => x.Key);
+
+                var allowIds = selectedCats
+                                .Where(dict.ContainsKey)
+                                .Select(x => dict[x])
+                                .ToHashSet();
+
+                list = list.Where(t => t.CategoryId.HasValue &&
+                                       allowIds.Contains(t.CategoryId.Value))
+                           .ToList();
+            }
+
+            TransactionGrid.LoadFilteredList(list);
+        }
+
+        /// <summary>
+        /// 検索条件を解除し、通常表示へ戻す。
+        /// </summary>
+        private void ClearFilter()
+        {
+            RefreshAll(true);
+        }
+
+        /// <summary>
+        /// 画面全体を更新する
+        /// </summary>
+        private void RefreshAll(bool reloadCategories = false)
+        {
+            TransactionGrid?.CommitCurrentRow();
+            AppState.Instance.CurrentMonth = dtpThisMonth.Value;
+            LoadGridFromAppData();
+            if (reloadCategories) LoadExpenseCategories();
+        }
+
+        /// <summary>
+        /// AppData の内容をグリッドへ反映する
+        /// </summary>
+        private void LoadGridFromAppData()
+        {
             TransactionGrid.LoadFromAppData();
-            this.Refresh();
+            TransactionGrid.RefreshCategoryColumn();
+        }
+
+        /// <summary>
+        /// 支出カテゴリをチェック付きコンボへ読み込む
+        /// </summary>
+        private void LoadExpenseCategories()
+        {
+            var items = AppData.Instance.Categories
+                .Where(x => x.Value.Type == TransactionType.Expense)
+                .Select(x => x.Value.Name)
+                .ToList();
+            ccbCategories.SetItems(items);
         }
     }
 }

@@ -30,16 +30,14 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SokatsuForm));
             this.toolStripContainer1 = new System.Windows.Forms.ToolStripContainer();
-            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
-            this.splitContainer = new System.Windows.Forms.SplitContainer();
             this.panelTransactionGrid = new System.Windows.Forms.Panel();
             this.panelMonthHeader = new System.Windows.Forms.Panel();
             this.panelHeader = new System.Windows.Forms.Panel();
             this.grpFind = new System.Windows.Forms.GroupBox();
+            this.btnKaizyo = new System.Windows.Forms.Button();
             this.lblPayMethod = new System.Windows.Forms.Label();
             this.chkPayCredit = new System.Windows.Forms.CheckBox();
             this.chkPayCash = new System.Windows.Forms.CheckBox();
-            this.ccbCategories = new CheckedComboBox();
             this.btnFind = new System.Windows.Forms.Button();
             this.dtpEndDay = new System.Windows.Forms.DateTimePicker();
             this.lblEndDay = new System.Windows.Forms.Label();
@@ -70,46 +68,7 @@
             this.txtIncome = new System.Windows.Forms.TextBox();
             this.dtpThisMonth = new System.Windows.Forms.DateTimePicker();
             this.lblThisMonth = new System.Windows.Forms.Label();
-            this.grpFunds = new System.Windows.Forms.GroupBox();
-            this.txtNote = new System.Windows.Forms.RichTextBox();
-            this.lblNote = new System.Windows.Forms.Label();
-            this.prgTraffic = new System.Windows.Forms.ProgressBar();
-            this.prgEtc = new System.Windows.Forms.ProgressBar();
-            this.prgFood = new System.Windows.Forms.ProgressBar();
-            this.prgHouse = new System.Windows.Forms.ProgressBar();
-            this.prgBeauty = new System.Windows.Forms.ProgressBar();
-            this.prgEntertain = new System.Windows.Forms.ProgressBar();
-            this.prgEvent = new System.Windows.Forms.ProgressBar();
-            this.prgGoods = new System.Windows.Forms.ProgressBar();
-            this.prgHealth = new System.Windows.Forms.ProgressBar();
-            this.lblEtc = new System.Windows.Forms.Label();
-            this.lblTraffic = new System.Windows.Forms.Label();
-            this.lblHealth = new System.Windows.Forms.Label();
-            this.lblGoods = new System.Windows.Forms.Label();
-            this.lblEvent = new System.Windows.Forms.Label();
-            this.prgFundSum = new System.Windows.Forms.ProgressBar();
-            this.lblFundSum = new System.Windows.Forms.Label();
-            this.lblFood = new System.Windows.Forms.Label();
-            this.lblEntertain = new System.Windows.Forms.Label();
-            this.lblHouse = new System.Windows.Forms.Label();
-            this.lblBeauty = new System.Windows.Forms.Label();
-            this.grpOverall = new System.Windows.Forms.GroupBox();
-            this.lblYen8 = new System.Windows.Forms.Label();
-            this.lblYen7 = new System.Windows.Forms.Label();
-            this.lblTotalExpense = new System.Windows.Forms.Label();
-            this.lblTotalIncome = new System.Windows.Forms.Label();
-            this.txtTotalExpense = new System.Windows.Forms.TextBox();
-            this.txtTotalIncome = new System.Windows.Forms.TextBox();
-            this.btnPayAllDebt = new System.Windows.Forms.Button();
-            this.txtCashBalance = new System.Windows.Forms.TextBox();
-            this.txtTotalDebt = new System.Windows.Forms.TextBox();
-            this.lblYen11 = new System.Windows.Forms.Label();
-            this.txtNetAsset = new System.Windows.Forms.TextBox();
-            this.lblYen10 = new System.Windows.Forms.Label();
-            this.lblNetAsset = new System.Windows.Forms.Label();
-            this.lblYen9 = new System.Windows.Forms.Label();
-            this.lblCashBalance = new System.Windows.Forms.Label();
-            this.lblTotalDebt = new System.Windows.Forms.Label();
+            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
             this.MnuFile = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuCreateBook = new System.Windows.Forms.ToolStripMenuItem();
@@ -125,34 +84,26 @@
             this.MnuEditExpense = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuTools = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuItemHelp = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripFile = new System.Windows.Forms.ToolStrip();
-            this.btnSave = new System.Windows.Forms.ToolStripButton();
-            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            this.btnClose = new System.Windows.Forms.ToolStripButton();
-            this.toolStripEdit = new System.Windows.Forms.ToolStrip();
-            this.btnAddTransaction = new System.Windows.Forms.ToolStripButton();
-            this.btnDeleteTransaction = new System.Windows.Forms.ToolStripButton();
             this.toolStripTool = new System.Windows.Forms.ToolStrip();
-            this.toolStripButton3 = new System.Windows.Forms.ToolStripButton();
+            this.btnIncome = new System.Windows.Forms.ToolStripButton();
             this.btnStatistics = new System.Windows.Forms.ToolStripButton();
             this.btnSetting = new System.Windows.Forms.ToolStripButton();
+            this.ccbCategories = new CheckedComboBox();
+            this.btnAddTransaction = new System.Windows.Forms.ToolStripButton();
+            this.btnDeleteTransaction = new System.Windows.Forms.ToolStripButton();
+            this.btnClose = new System.Windows.Forms.ToolStripButton();
+            this.btnSave = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
+            this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
+            this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripContainer1.ContentPanel.SuspendLayout();
             this.toolStripContainer1.TopToolStripPanel.SuspendLayout();
             this.toolStripContainer1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.splitContainer)).BeginInit();
-            this.splitContainer.Panel1.SuspendLayout();
-            this.splitContainer.Panel2.SuspendLayout();
-            this.splitContainer.SuspendLayout();
             this.panelMonthHeader.SuspendLayout();
             this.panelHeader.SuspendLayout();
             this.grpFind.SuspendLayout();
             this.panelMonth.SuspendLayout();
-            this.grpFunds.SuspendLayout();
-            this.grpOverall.SuspendLayout();
             this.menuStrip.SuspendLayout();
-            this.toolStripFile.SuspendLayout();
-            this.toolStripEdit.SuspendLayout();
             this.toolStripTool.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -161,64 +112,31 @@
             // 
             // toolStripContainer1.ContentPanel
             // 
+            this.toolStripContainer1.ContentPanel.Controls.Add(this.panelTransactionGrid);
+            this.toolStripContainer1.ContentPanel.Controls.Add(this.panelMonthHeader);
             this.toolStripContainer1.ContentPanel.Controls.Add(this.statusStrip1);
-            this.toolStripContainer1.ContentPanel.Controls.Add(this.splitContainer);
             this.toolStripContainer1.ContentPanel.Font = new System.Drawing.Font("MS Gothic", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.toolStripContainer1.ContentPanel.Margin = new System.Windows.Forms.Padding(2);
-            this.toolStripContainer1.ContentPanel.Size = new System.Drawing.Size(1159, 634);
+            this.toolStripContainer1.ContentPanel.Size = new System.Drawing.Size(790, 634);
             this.toolStripContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.toolStripContainer1.Location = new System.Drawing.Point(0, 0);
             this.toolStripContainer1.Margin = new System.Windows.Forms.Padding(2);
             this.toolStripContainer1.Name = "toolStripContainer1";
-            this.toolStripContainer1.Size = new System.Drawing.Size(1159, 702);
+            this.toolStripContainer1.Size = new System.Drawing.Size(790, 702);
             this.toolStripContainer1.TabIndex = 4;
             this.toolStripContainer1.Text = "toolStripContainer1";
             // 
             // toolStripContainer1.TopToolStripPanel
             // 
             this.toolStripContainer1.TopToolStripPanel.Controls.Add(this.menuStrip);
-            this.toolStripContainer1.TopToolStripPanel.Controls.Add(this.toolStripFile);
-            this.toolStripContainer1.TopToolStripPanel.Controls.Add(this.toolStripEdit);
             this.toolStripContainer1.TopToolStripPanel.Controls.Add(this.toolStripTool);
-            // 
-            // statusStrip1
-            // 
-            this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.statusStrip1.Location = new System.Drawing.Point(0, 612);
-            this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 10, 0);
-            this.statusStrip1.Size = new System.Drawing.Size(1159, 22);
-            this.statusStrip1.SizingGrip = false;
-            this.statusStrip1.TabIndex = 5;
-            this.statusStrip1.Text = "statusStrip1";
-            // 
-            // splitContainer
-            // 
-            this.splitContainer.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.splitContainer.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splitContainer.Location = new System.Drawing.Point(0, 0);
-            this.splitContainer.Margin = new System.Windows.Forms.Padding(2);
-            this.splitContainer.Name = "splitContainer";
-            // 
-            // splitContainer.Panel1
-            // 
-            this.splitContainer.Panel1.Controls.Add(this.panelTransactionGrid);
-            this.splitContainer.Panel1.Controls.Add(this.panelMonthHeader);
-            // 
-            // splitContainer.Panel2
-            // 
-            this.splitContainer.Panel2.Controls.Add(this.grpFunds);
-            this.splitContainer.Panel2.Controls.Add(this.grpOverall);
-            this.splitContainer.Size = new System.Drawing.Size(1159, 634);
-            this.splitContainer.SplitterDistance = 787;
-            this.splitContainer.TabIndex = 4;
             // 
             // panelTransactionGrid
             // 
             this.panelTransactionGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelTransactionGrid.Location = new System.Drawing.Point(0, 140);
             this.panelTransactionGrid.Name = "panelTransactionGrid";
-            this.panelTransactionGrid.Size = new System.Drawing.Size(785, 492);
+            this.panelTransactionGrid.Size = new System.Drawing.Size(790, 472);
             this.panelTransactionGrid.TabIndex = 5;
             // 
             // panelMonthHeader
@@ -230,7 +148,7 @@
             this.panelMonthHeader.Location = new System.Drawing.Point(0, 0);
             this.panelMonthHeader.Margin = new System.Windows.Forms.Padding(2);
             this.panelMonthHeader.Name = "panelMonthHeader";
-            this.panelMonthHeader.Size = new System.Drawing.Size(785, 140);
+            this.panelMonthHeader.Size = new System.Drawing.Size(790, 140);
             this.panelMonthHeader.TabIndex = 4;
             // 
             // panelHeader
@@ -243,11 +161,12 @@
             this.panelHeader.Location = new System.Drawing.Point(240, 0);
             this.panelHeader.Margin = new System.Windows.Forms.Padding(2);
             this.panelHeader.Name = "panelHeader";
-            this.panelHeader.Size = new System.Drawing.Size(545, 140);
+            this.panelHeader.Size = new System.Drawing.Size(550, 140);
             this.panelHeader.TabIndex = 1;
             // 
             // grpFind
             // 
+            this.grpFind.Controls.Add(this.btnKaizyo);
             this.grpFind.Controls.Add(this.lblPayMethod);
             this.grpFind.Controls.Add(this.chkPayCredit);
             this.grpFind.Controls.Add(this.chkPayCash);
@@ -270,10 +189,20 @@
             this.grpFind.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.grpFind.Location = new System.Drawing.Point(0, 0);
             this.grpFind.Name = "grpFind";
-            this.grpFind.Size = new System.Drawing.Size(541, 136);
+            this.grpFind.Size = new System.Drawing.Size(546, 136);
             this.grpFind.TabIndex = 35;
             this.grpFind.TabStop = false;
             this.grpFind.Text = "検索";
+            // 
+            // btnKaizyo
+            // 
+            this.btnKaizyo.Location = new System.Drawing.Point(427, 42);
+            this.btnKaizyo.Name = "btnKaizyo";
+            this.btnKaizyo.Size = new System.Drawing.Size(84, 25);
+            this.btnKaizyo.TabIndex = 62;
+            this.btnKaizyo.Text = "検索解除";
+            this.btnKaizyo.UseVisualStyleBackColor = true;
+            this.btnKaizyo.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // lblPayMethod
             // 
@@ -305,24 +234,15 @@
             this.chkPayCash.Text = "現金";
             this.chkPayCash.UseVisualStyleBackColor = true;
             // 
-            // ccbCategories
-            // 
-            this.ccbCategories.DropDownHeight = 1;
-            this.ccbCategories.FormattingEnabled = true;
-            this.ccbCategories.IntegralHeight = false;
-            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
-            this.ccbCategories.Name = "ccbCategories";
-            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
-            this.ccbCategories.TabIndex = 58;
-            // 
             // btnFind
             // 
-            this.btnFind.Location = new System.Drawing.Point(427, 14);
+            this.btnFind.Location = new System.Drawing.Point(427, 12);
             this.btnFind.Name = "btnFind";
-            this.btnFind.Size = new System.Drawing.Size(84, 40);
+            this.btnFind.Size = new System.Drawing.Size(84, 25);
             this.btnFind.TabIndex = 22;
             this.btnFind.Text = "検索";
             this.btnFind.UseVisualStyleBackColor = true;
+            this.btnFind.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // dtpEndDay
             // 
@@ -621,426 +541,16 @@
             this.lblThisMonth.TabIndex = 5;
             this.lblThisMonth.Text = "年月：";
             // 
-            // grpFunds
-            // 
-            this.grpFunds.Controls.Add(this.txtNote);
-            this.grpFunds.Controls.Add(this.lblNote);
-            this.grpFunds.Controls.Add(this.prgTraffic);
-            this.grpFunds.Controls.Add(this.prgEtc);
-            this.grpFunds.Controls.Add(this.prgFood);
-            this.grpFunds.Controls.Add(this.prgHouse);
-            this.grpFunds.Controls.Add(this.prgBeauty);
-            this.grpFunds.Controls.Add(this.prgEntertain);
-            this.grpFunds.Controls.Add(this.prgEvent);
-            this.grpFunds.Controls.Add(this.prgGoods);
-            this.grpFunds.Controls.Add(this.prgHealth);
-            this.grpFunds.Controls.Add(this.lblEtc);
-            this.grpFunds.Controls.Add(this.lblTraffic);
-            this.grpFunds.Controls.Add(this.lblHealth);
-            this.grpFunds.Controls.Add(this.lblGoods);
-            this.grpFunds.Controls.Add(this.lblEvent);
-            this.grpFunds.Controls.Add(this.prgFundSum);
-            this.grpFunds.Controls.Add(this.lblFundSum);
-            this.grpFunds.Controls.Add(this.lblFood);
-            this.grpFunds.Controls.Add(this.lblEntertain);
-            this.grpFunds.Controls.Add(this.lblHouse);
-            this.grpFunds.Controls.Add(this.lblBeauty);
-            this.grpFunds.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpFunds.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.grpFunds.Location = new System.Drawing.Point(0, 140);
-            this.grpFunds.Name = "grpFunds";
-            this.grpFunds.Size = new System.Drawing.Size(366, 492);
-            this.grpFunds.TabIndex = 30;
-            this.grpFunds.TabStop = false;
-            this.grpFunds.Text = "今月の予算";
-            // 
-            // txtNote
-            // 
-            this.txtNote.Location = new System.Drawing.Point(21, 283);
-            this.txtNote.Name = "txtNote";
-            this.txtNote.Size = new System.Drawing.Size(334, 75);
-            this.txtNote.TabIndex = 29;
-            this.txtNote.Text = "";
-            // 
-            // lblNote
-            // 
-            this.lblNote.AutoSize = true;
-            this.lblNote.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblNote.Location = new System.Drawing.Point(24, 268);
-            this.lblNote.Name = "lblNote";
-            this.lblNote.Size = new System.Drawing.Size(41, 12);
-            this.lblNote.TabIndex = 51;
-            this.lblNote.Text = "備考：";
-            // 
-            // prgTraffic
-            // 
-            this.prgTraffic.BackColor = System.Drawing.Color.White;
-            this.prgTraffic.ForeColor = System.Drawing.Color.White;
-            this.prgTraffic.Location = new System.Drawing.Point(72, 216);
-            this.prgTraffic.Name = "prgTraffic";
-            this.prgTraffic.Size = new System.Drawing.Size(247, 15);
-            this.prgTraffic.TabIndex = 49;
-            // 
-            // prgEtc
-            // 
-            this.prgEtc.BackColor = System.Drawing.Color.White;
-            this.prgEtc.ForeColor = System.Drawing.Color.White;
-            this.prgEtc.Location = new System.Drawing.Point(72, 239);
-            this.prgEtc.Name = "prgEtc";
-            this.prgEtc.Size = new System.Drawing.Size(247, 15);
-            this.prgEtc.TabIndex = 48;
-            // 
-            // prgFood
-            // 
-            this.prgFood.BackColor = System.Drawing.Color.White;
-            this.prgFood.ForeColor = System.Drawing.Color.White;
-            this.prgFood.Location = new System.Drawing.Point(72, 46);
-            this.prgFood.Name = "prgFood";
-            this.prgFood.Size = new System.Drawing.Size(247, 15);
-            this.prgFood.TabIndex = 47;
-            this.prgFood.Value = 20;
-            // 
-            // prgHouse
-            // 
-            this.prgHouse.BackColor = System.Drawing.Color.White;
-            this.prgHouse.ForeColor = System.Drawing.Color.White;
-            this.prgHouse.Location = new System.Drawing.Point(72, 71);
-            this.prgHouse.Name = "prgHouse";
-            this.prgHouse.Size = new System.Drawing.Size(247, 15);
-            this.prgHouse.TabIndex = 46;
-            this.prgHouse.Value = 40;
-            // 
-            // prgBeauty
-            // 
-            this.prgBeauty.BackColor = System.Drawing.Color.White;
-            this.prgBeauty.ForeColor = System.Drawing.Color.White;
-            this.prgBeauty.Location = new System.Drawing.Point(72, 95);
-            this.prgBeauty.Name = "prgBeauty";
-            this.prgBeauty.Size = new System.Drawing.Size(247, 15);
-            this.prgBeauty.TabIndex = 45;
-            // 
-            // prgEntertain
-            // 
-            this.prgEntertain.BackColor = System.Drawing.Color.White;
-            this.prgEntertain.ForeColor = System.Drawing.Color.White;
-            this.prgEntertain.Location = new System.Drawing.Point(72, 120);
-            this.prgEntertain.Name = "prgEntertain";
-            this.prgEntertain.Size = new System.Drawing.Size(247, 15);
-            this.prgEntertain.TabIndex = 44;
-            // 
-            // prgEvent
-            // 
-            this.prgEvent.BackColor = System.Drawing.Color.White;
-            this.prgEvent.ForeColor = System.Drawing.Color.White;
-            this.prgEvent.Location = new System.Drawing.Point(72, 145);
-            this.prgEvent.Name = "prgEvent";
-            this.prgEvent.Size = new System.Drawing.Size(247, 15);
-            this.prgEvent.TabIndex = 43;
-            // 
-            // prgGoods
-            // 
-            this.prgGoods.BackColor = System.Drawing.Color.White;
-            this.prgGoods.ForeColor = System.Drawing.Color.White;
-            this.prgGoods.Location = new System.Drawing.Point(72, 169);
-            this.prgGoods.Name = "prgGoods";
-            this.prgGoods.Size = new System.Drawing.Size(247, 15);
-            this.prgGoods.TabIndex = 42;
-            // 
-            // prgHealth
-            // 
-            this.prgHealth.BackColor = System.Drawing.Color.White;
-            this.prgHealth.ForeColor = System.Drawing.Color.White;
-            this.prgHealth.Location = new System.Drawing.Point(72, 193);
-            this.prgHealth.Name = "prgHealth";
-            this.prgHealth.Size = new System.Drawing.Size(247, 15);
-            this.prgHealth.TabIndex = 41;
-            // 
-            // lblEtc
-            // 
-            this.lblEtc.AutoSize = true;
-            this.lblEtc.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblEtc.Location = new System.Drawing.Point(15, 239);
-            this.lblEtc.Name = "lblEtc";
-            this.lblEtc.Size = new System.Drawing.Size(53, 12);
-            this.lblEtc.TabIndex = 40;
-            this.lblEtc.Text = "その他：";
-            // 
-            // lblTraffic
-            // 
-            this.lblTraffic.AutoSize = true;
-            this.lblTraffic.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTraffic.Location = new System.Drawing.Point(15, 215);
-            this.lblTraffic.Name = "lblTraffic";
-            this.lblTraffic.Size = new System.Drawing.Size(53, 12);
-            this.lblTraffic.TabIndex = 39;
-            this.lblTraffic.Text = "交通費：";
-            // 
-            // lblHealth
-            // 
-            this.lblHealth.AutoSize = true;
-            this.lblHealth.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblHealth.Location = new System.Drawing.Point(27, 193);
-            this.lblHealth.Name = "lblHealth";
-            this.lblHealth.Size = new System.Drawing.Size(41, 12);
-            this.lblHealth.TabIndex = 38;
-            this.lblHealth.Text = "健康：";
-            // 
-            // lblGoods
-            // 
-            this.lblGoods.AutoSize = true;
-            this.lblGoods.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblGoods.Location = new System.Drawing.Point(27, 169);
-            this.lblGoods.Name = "lblGoods";
-            this.lblGoods.Size = new System.Drawing.Size(41, 12);
-            this.lblGoods.TabIndex = 37;
-            this.lblGoods.Text = "家具：";
-            // 
-            // lblEvent
-            // 
-            this.lblEvent.AutoSize = true;
-            this.lblEvent.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblEvent.Location = new System.Drawing.Point(3, 145);
-            this.lblEvent.Name = "lblEvent";
-            this.lblEvent.Size = new System.Drawing.Size(65, 12);
-            this.lblEvent.TabIndex = 36;
-            this.lblEvent.Text = "イベント：";
-            // 
-            // prgFundSum
-            // 
-            this.prgFundSum.BackColor = System.Drawing.Color.White;
-            this.prgFundSum.ForeColor = System.Drawing.Color.White;
-            this.prgFundSum.Location = new System.Drawing.Point(72, 21);
-            this.prgFundSum.Name = "prgFundSum";
-            this.prgFundSum.Size = new System.Drawing.Size(247, 15);
-            this.prgFundSum.TabIndex = 35;
-            this.prgFundSum.Value = 60;
-            // 
-            // lblFundSum
-            // 
-            this.lblFundSum.AutoSize = true;
-            this.lblFundSum.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblFundSum.ForeColor = System.Drawing.Color.Red;
-            this.lblFundSum.Location = new System.Drawing.Point(24, 22);
-            this.lblFundSum.Name = "lblFundSum";
-            this.lblFundSum.Size = new System.Drawing.Size(41, 12);
-            this.lblFundSum.TabIndex = 32;
-            this.lblFundSum.Text = "合計：";
-            // 
-            // lblFood
-            // 
-            this.lblFood.AutoSize = true;
-            this.lblFood.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblFood.Location = new System.Drawing.Point(26, 46);
-            this.lblFood.Name = "lblFood";
-            this.lblFood.Size = new System.Drawing.Size(41, 12);
-            this.lblFood.TabIndex = 31;
-            this.lblFood.Text = "食費：";
-            // 
-            // lblEntertain
-            // 
-            this.lblEntertain.AutoSize = true;
-            this.lblEntertain.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblEntertain.Location = new System.Drawing.Point(26, 120);
-            this.lblEntertain.Name = "lblEntertain";
-            this.lblEntertain.Size = new System.Drawing.Size(41, 12);
-            this.lblEntertain.TabIndex = 25;
-            this.lblEntertain.Text = "娯楽：";
-            // 
-            // lblHouse
-            // 
-            this.lblHouse.AutoSize = true;
-            this.lblHouse.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblHouse.Location = new System.Drawing.Point(26, 71);
-            this.lblHouse.Name = "lblHouse";
-            this.lblHouse.Size = new System.Drawing.Size(41, 12);
-            this.lblHouse.TabIndex = 13;
-            this.lblHouse.Text = "住居：";
-            // 
-            // lblBeauty
-            // 
-            this.lblBeauty.AutoSize = true;
-            this.lblBeauty.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblBeauty.Location = new System.Drawing.Point(26, 95);
-            this.lblBeauty.Name = "lblBeauty";
-            this.lblBeauty.Size = new System.Drawing.Size(41, 12);
-            this.lblBeauty.TabIndex = 9;
-            this.lblBeauty.Text = "美容：";
-            // 
-            // grpOverall
-            // 
-            this.grpOverall.Controls.Add(this.lblYen8);
-            this.grpOverall.Controls.Add(this.lblYen7);
-            this.grpOverall.Controls.Add(this.lblTotalExpense);
-            this.grpOverall.Controls.Add(this.lblTotalIncome);
-            this.grpOverall.Controls.Add(this.txtTotalExpense);
-            this.grpOverall.Controls.Add(this.txtTotalIncome);
-            this.grpOverall.Controls.Add(this.btnPayAllDebt);
-            this.grpOverall.Controls.Add(this.txtCashBalance);
-            this.grpOverall.Controls.Add(this.txtTotalDebt);
-            this.grpOverall.Controls.Add(this.lblYen11);
-            this.grpOverall.Controls.Add(this.txtNetAsset);
-            this.grpOverall.Controls.Add(this.lblYen10);
-            this.grpOverall.Controls.Add(this.lblNetAsset);
-            this.grpOverall.Controls.Add(this.lblYen9);
-            this.grpOverall.Controls.Add(this.lblCashBalance);
-            this.grpOverall.Controls.Add(this.lblTotalDebt);
-            this.grpOverall.Dock = System.Windows.Forms.DockStyle.Top;
-            this.grpOverall.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.grpOverall.Location = new System.Drawing.Point(0, 0);
-            this.grpOverall.Name = "grpOverall";
-            this.grpOverall.Size = new System.Drawing.Size(366, 140);
-            this.grpOverall.TabIndex = 29;
-            this.grpOverall.TabStop = false;
-            this.grpOverall.Text = "全体像";
-            // 
-            // lblYen8
-            // 
-            this.lblYen8.AutoSize = true;
-            this.lblYen8.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblYen8.Location = new System.Drawing.Point(236, 42);
-            this.lblYen8.Name = "lblYen8";
-            this.lblYen8.Size = new System.Drawing.Size(17, 12);
-            this.lblYen8.TabIndex = 34;
-            this.lblYen8.Text = "円";
-            // 
-            // lblYen7
-            // 
-            this.lblYen7.AutoSize = true;
-            this.lblYen7.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblYen7.Location = new System.Drawing.Point(236, 18);
-            this.lblYen7.Name = "lblYen7";
-            this.lblYen7.Size = new System.Drawing.Size(17, 12);
-            this.lblYen7.TabIndex = 33;
-            this.lblYen7.Text = "円";
-            // 
-            // lblTotalExpense
-            // 
-            this.lblTotalExpense.AutoSize = true;
-            this.lblTotalExpense.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTotalExpense.Location = new System.Drawing.Point(18, 18);
-            this.lblTotalExpense.Name = "lblTotalExpense";
-            this.lblTotalExpense.Size = new System.Drawing.Size(53, 12);
-            this.lblTotalExpense.TabIndex = 32;
-            this.lblTotalExpense.Text = "総支出：";
-            // 
-            // lblTotalIncome
-            // 
-            this.lblTotalIncome.AutoSize = true;
-            this.lblTotalIncome.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTotalIncome.Location = new System.Drawing.Point(17, 40);
-            this.lblTotalIncome.Name = "lblTotalIncome";
-            this.lblTotalIncome.Size = new System.Drawing.Size(53, 12);
-            this.lblTotalIncome.TabIndex = 31;
-            this.lblTotalIncome.Text = "総収入：";
-            // 
-            // txtTotalExpense
-            // 
-            this.txtTotalExpense.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.txtTotalExpense.Location = new System.Drawing.Point(73, 14);
-            this.txtTotalExpense.Name = "txtTotalExpense";
-            this.txtTotalExpense.Size = new System.Drawing.Size(157, 19);
-            this.txtTotalExpense.TabIndex = 23;
-            // 
-            // txtTotalIncome
-            // 
-            this.txtTotalIncome.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.txtTotalIncome.Location = new System.Drawing.Point(73, 37);
-            this.txtTotalIncome.Name = "txtTotalIncome";
-            this.txtTotalIncome.Size = new System.Drawing.Size(157, 19);
-            this.txtTotalIncome.TabIndex = 24;
-            // 
-            // btnPayAllDebt
-            // 
-            this.btnPayAllDebt.Location = new System.Drawing.Point(252, 82);
-            this.btnPayAllDebt.Name = "btnPayAllDebt";
-            this.btnPayAllDebt.Size = new System.Drawing.Size(37, 20);
-            this.btnPayAllDebt.TabIndex = 27;
-            this.btnPayAllDebt.Text = "支払";
-            this.btnPayAllDebt.UseVisualStyleBackColor = true;
-            // 
-            // txtCashBalance
-            // 
-            this.txtCashBalance.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.txtCashBalance.Location = new System.Drawing.Point(73, 60);
-            this.txtCashBalance.Name = "txtCashBalance";
-            this.txtCashBalance.Size = new System.Drawing.Size(157, 19);
-            this.txtCashBalance.TabIndex = 25;
-            // 
-            // txtTotalDebt
-            // 
-            this.txtTotalDebt.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.txtTotalDebt.Location = new System.Drawing.Point(73, 83);
-            this.txtTotalDebt.Name = "txtTotalDebt";
-            this.txtTotalDebt.Size = new System.Drawing.Size(157, 19);
-            this.txtTotalDebt.TabIndex = 26;
-            // 
-            // lblYen11
-            // 
-            this.lblYen11.AutoSize = true;
-            this.lblYen11.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblYen11.Location = new System.Drawing.Point(236, 109);
-            this.lblYen11.Name = "lblYen11";
-            this.lblYen11.Size = new System.Drawing.Size(17, 12);
-            this.lblYen11.TabIndex = 27;
-            this.lblYen11.Text = "円";
-            // 
-            // txtNetAsset
-            // 
-            this.txtNetAsset.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.txtNetAsset.Location = new System.Drawing.Point(73, 105);
-            this.txtNetAsset.Name = "txtNetAsset";
-            this.txtNetAsset.Size = new System.Drawing.Size(157, 19);
-            this.txtNetAsset.TabIndex = 28;
-            // 
-            // lblYen10
-            // 
-            this.lblYen10.AutoSize = true;
-            this.lblYen10.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblYen10.Location = new System.Drawing.Point(236, 86);
-            this.lblYen10.Name = "lblYen10";
-            this.lblYen10.Size = new System.Drawing.Size(17, 12);
-            this.lblYen10.TabIndex = 23;
-            this.lblYen10.Text = "円";
-            // 
-            // lblNetAsset
-            // 
-            this.lblNetAsset.AutoSize = true;
-            this.lblNetAsset.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblNetAsset.Location = new System.Drawing.Point(19, 109);
-            this.lblNetAsset.Name = "lblNetAsset";
-            this.lblNetAsset.Size = new System.Drawing.Size(53, 12);
-            this.lblNetAsset.TabIndex = 25;
-            this.lblNetAsset.Text = "純資産：";
-            // 
-            // lblYen9
-            // 
-            this.lblYen9.AutoSize = true;
-            this.lblYen9.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblYen9.Location = new System.Drawing.Point(236, 63);
-            this.lblYen9.Name = "lblYen9";
-            this.lblYen9.Size = new System.Drawing.Size(17, 12);
-            this.lblYen9.TabIndex = 8;
-            this.lblYen9.Text = "円";
-            // 
-            // lblCashBalance
-            // 
-            this.lblCashBalance.AutoSize = true;
-            this.lblCashBalance.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblCashBalance.Location = new System.Drawing.Point(7, 64);
-            this.lblCashBalance.Name = "lblCashBalance";
-            this.lblCashBalance.Size = new System.Drawing.Size(65, 12);
-            this.lblCashBalance.TabIndex = 13;
-            this.lblCashBalance.Text = "現金残高：";
-            // 
-            // lblTotalDebt
-            // 
-            this.lblTotalDebt.AutoSize = true;
-            this.lblTotalDebt.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTotalDebt.Location = new System.Drawing.Point(19, 87);
-            this.lblTotalDebt.Name = "lblTotalDebt";
-            this.lblTotalDebt.Size = new System.Drawing.Size(53, 12);
-            this.lblTotalDebt.TabIndex = 9;
-            this.lblTotalDebt.Text = "総負債：";
+            // statusStrip1
+            // 
+            this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 612);
+            this.statusStrip1.Name = "statusStrip1";
+            this.statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 10, 0);
+            this.statusStrip1.Size = new System.Drawing.Size(790, 22);
+            this.statusStrip1.SizingGrip = false;
+            this.statusStrip1.TabIndex = 5;
+            this.statusStrip1.Text = "statusStrip1";
             // 
             // menuStrip
             // 
@@ -1054,7 +564,7 @@
             this.MnuItemHelp});
             this.menuStrip.Location = new System.Drawing.Point(0, 0);
             this.menuStrip.Name = "menuStrip";
-            this.menuStrip.Size = new System.Drawing.Size(1159, 24);
+            this.menuStrip.Size = new System.Drawing.Size(790, 24);
             this.menuStrip.TabIndex = 0;
             this.menuStrip.Text = "menuStrip1";
             // 
@@ -1156,89 +666,6 @@
             this.MnuItemHelp.Size = new System.Drawing.Size(86, 20);
             this.MnuItemHelp.Text = "ヘルプ（H）";
             // 
-            // toolStripFile
-            // 
-            this.toolStripFile.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.toolStripFile.BackColor = System.Drawing.Color.Transparent;
-            this.toolStripFile.Dock = System.Windows.Forms.DockStyle.None;
-            this.toolStripFile.ImageScalingSize = new System.Drawing.Size(22, 22);
-            this.toolStripFile.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.btnSave,
-            this.toolStripSeparator1,
-            this.toolStripSeparator2,
-            this.btnClose});
-            this.toolStripFile.Location = new System.Drawing.Point(3, 24);
-            this.toolStripFile.Name = "toolStripFile";
-            this.toolStripFile.Size = new System.Drawing.Size(104, 44);
-            this.toolStripFile.TabIndex = 6;
-            this.toolStripFile.Text = "toolStrip1";
-            // 
-            // btnSave
-            // 
-            this.btnSave.Image = ((System.Drawing.Image)(resources.GetObject("btnSave.Image")));
-            this.btnSave.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(37, 41);
-            this.btnSave.Text = "保存";
-            this.btnSave.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            this.btnSave.Click += new System.EventHandler(this.ControlButtonClick);
-            // 
-            // toolStripSeparator1
-            // 
-            this.toolStripSeparator1.Name = "toolStripSeparator1";
-            this.toolStripSeparator1.Size = new System.Drawing.Size(6, 44);
-            // 
-            // toolStripSeparator2
-            // 
-            this.toolStripSeparator2.Name = "toolStripSeparator2";
-            this.toolStripSeparator2.Size = new System.Drawing.Size(6, 44);
-            // 
-            // btnClose
-            // 
-            this.btnClose.Image = ((System.Drawing.Image)(resources.GetObject("btnClose.Image")));
-            this.btnClose.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnClose.Name = "btnClose";
-            this.btnClose.Size = new System.Drawing.Size(43, 41);
-            this.btnClose.Text = "閉じる";
-            this.btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            // 
-            // toolStripEdit
-            // 
-            this.toolStripEdit.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.toolStripEdit.BackColor = System.Drawing.Color.Transparent;
-            this.toolStripEdit.Dock = System.Windows.Forms.DockStyle.None;
-            this.toolStripEdit.ImageScalingSize = new System.Drawing.Size(22, 22);
-            this.toolStripEdit.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.btnAddTransaction,
-            this.btnDeleteTransaction});
-            this.toolStripEdit.Location = new System.Drawing.Point(256, 24);
-            this.toolStripEdit.Name = "toolStripEdit";
-            this.toolStripEdit.Size = new System.Drawing.Size(138, 44);
-            this.toolStripEdit.TabIndex = 7;
-            this.toolStripEdit.Text = "toolStrip1";
-            // 
-            // btnAddTransaction
-            // 
-            this.btnAddTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnAddTransaction.Image")));
-            this.btnAddTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnAddTransaction.Name = "btnAddTransaction";
-            this.btnAddTransaction.Size = new System.Drawing.Size(63, 41);
-            this.btnAddTransaction.Text = "支出追加";
-            this.btnAddTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.btnAddTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            this.btnAddTransaction.Click += new System.EventHandler(this.ControlButtonClick);
-            // 
-            // btnDeleteTransaction
-            // 
-            this.btnDeleteTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnDeleteTransaction.Image")));
-            this.btnDeleteTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnDeleteTransaction.Name = "btnDeleteTransaction";
-            this.btnDeleteTransaction.Size = new System.Drawing.Size(63, 41);
-            this.btnDeleteTransaction.Text = "支出削除";
-            this.btnDeleteTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.btnDeleteTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            // 
             // toolStripTool
             // 
             this.toolStripTool.Anchor = System.Windows.Forms.AnchorStyles.None;
@@ -1246,24 +673,32 @@
             this.toolStripTool.Dock = System.Windows.Forms.DockStyle.None;
             this.toolStripTool.ImageScalingSize = new System.Drawing.Size(22, 22);
             this.toolStripTool.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.toolStripButton3,
+            this.btnSave,
+            this.toolStripSeparator2,
+            this.btnAddTransaction,
+            this.btnDeleteTransaction,
+            this.toolStripSeparator3,
+            this.btnIncome,
             this.btnStatistics,
-            this.btnSetting});
-            this.toolStripTool.Location = new System.Drawing.Point(107, 24);
+            this.btnSetting,
+            this.toolStripSeparator4,
+            this.btnClose});
+            this.toolStripTool.Location = new System.Drawing.Point(3, 24);
             this.toolStripTool.Name = "toolStripTool";
-            this.toolStripTool.Size = new System.Drawing.Size(149, 44);
+            this.toolStripTool.Size = new System.Drawing.Size(404, 44);
             this.toolStripTool.TabIndex = 8;
             this.toolStripTool.Text = "toolStrip2";
             // 
-            // toolStripButton3
+            // btnIncome
             // 
-            this.toolStripButton3.Image = ((System.Drawing.Image)(resources.GetObject("toolStripButton3.Image")));
-            this.toolStripButton3.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButton3.Name = "toolStripButton3";
-            this.toolStripButton3.Size = new System.Drawing.Size(63, 41);
-            this.toolStripButton3.Text = "収入追加";
-            this.toolStripButton3.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.toolStripButton3.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnIncome.Image = ((System.Drawing.Image)(resources.GetObject("btnIncome.Image")));
+            this.btnIncome.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnIncome.Name = "btnIncome";
+            this.btnIncome.Size = new System.Drawing.Size(63, 41);
+            this.btnIncome.Text = "収入追加";
+            this.btnIncome.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.btnIncome.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnIncome.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // btnStatistics
             // 
@@ -1286,11 +721,75 @@
             this.btnSetting.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.btnSetting.Click += new System.EventHandler(this.ControlButtonClick);
             // 
+            // ccbCategories
+            // 
+            this.ccbCategories.DropDownHeight = 1;
+            this.ccbCategories.FormattingEnabled = true;
+            this.ccbCategories.IntegralHeight = false;
+            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
+            this.ccbCategories.Name = "ccbCategories";
+            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
+            this.ccbCategories.TabIndex = 58;
+            // 
+            // btnAddTransaction
+            // 
+            this.btnAddTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnAddTransaction.Image")));
+            this.btnAddTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnAddTransaction.Name = "btnAddTransaction";
+            this.btnAddTransaction.Size = new System.Drawing.Size(63, 41);
+            this.btnAddTransaction.Text = "支出追加";
+            this.btnAddTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.btnAddTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            // 
+            // btnDeleteTransaction
+            // 
+            this.btnDeleteTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnDeleteTransaction.Image")));
+            this.btnDeleteTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnDeleteTransaction.Name = "btnDeleteTransaction";
+            this.btnDeleteTransaction.Size = new System.Drawing.Size(63, 41);
+            this.btnDeleteTransaction.Text = "支出削除";
+            this.btnDeleteTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.btnDeleteTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            // 
+            // btnClose
+            // 
+            this.btnClose.Image = ((System.Drawing.Image)(resources.GetObject("btnClose.Image")));
+            this.btnClose.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnClose.Name = "btnClose";
+            this.btnClose.Size = new System.Drawing.Size(43, 41);
+            this.btnClose.Text = "閉じる";
+            this.btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            // 
+            // btnSave
+            // 
+            this.btnSave.Image = ((System.Drawing.Image)(resources.GetObject("btnSave.Image")));
+            this.btnSave.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnSave.Name = "btnSave";
+            this.btnSave.Size = new System.Drawing.Size(37, 41);
+            this.btnSave.Text = "保存";
+            this.btnSave.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            // 
+            // toolStripSeparator2
+            // 
+            this.toolStripSeparator2.Name = "toolStripSeparator2";
+            this.toolStripSeparator2.Size = new System.Drawing.Size(6, 44);
+            // 
+            // toolStripSeparator3
+            // 
+            this.toolStripSeparator3.Name = "toolStripSeparator3";
+            this.toolStripSeparator3.Size = new System.Drawing.Size(6, 44);
+            // 
+            // toolStripSeparator4
+            // 
+            this.toolStripSeparator4.Name = "toolStripSeparator4";
+            this.toolStripSeparator4.Size = new System.Drawing.Size(6, 44);
+            // 
             // SokatsuForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1159, 702);
+            this.ClientSize = new System.Drawing.Size(790, 702);
             this.Controls.Add(this.toolStripContainer1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
@@ -1306,26 +805,14 @@
             this.toolStripContainer1.TopToolStripPanel.PerformLayout();
             this.toolStripContainer1.ResumeLayout(false);
             this.toolStripContainer1.PerformLayout();
-            this.splitContainer.Panel1.ResumeLayout(false);
-            this.splitContainer.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.splitContainer)).EndInit();
-            this.splitContainer.ResumeLayout(false);
             this.panelMonthHeader.ResumeLayout(false);
             this.panelHeader.ResumeLayout(false);
             this.grpFind.ResumeLayout(false);
             this.grpFind.PerformLayout();
             this.panelMonth.ResumeLayout(false);
             this.panelMonth.PerformLayout();
-            this.grpFunds.ResumeLayout(false);
-            this.grpFunds.PerformLayout();
-            this.grpOverall.ResumeLayout(false);
-            this.grpOverall.PerformLayout();
             this.menuStrip.ResumeLayout(false);
             this.menuStrip.PerformLayout();
-            this.toolStripFile.ResumeLayout(false);
-            this.toolStripFile.PerformLayout();
-            this.toolStripEdit.ResumeLayout(false);
-            this.toolStripEdit.PerformLayout();
             this.toolStripTool.ResumeLayout(false);
             this.toolStripTool.PerformLayout();
             this.ResumeLayout(false);
@@ -1334,7 +821,6 @@
 
         #endregion
         private System.Windows.Forms.ToolStripContainer toolStripContainer1;
-        private System.Windows.Forms.SplitContainer splitContainer;
         private System.Windows.Forms.MenuStrip menuStrip;
         private System.Windows.Forms.ToolStripMenuItem MnuFile;
         private System.Windows.Forms.ToolStripMenuItem MnuCreateBook;
@@ -1348,81 +834,20 @@
         private System.Windows.Forms.ToolStripMenuItem MnuEditExpense;
         private System.Windows.Forms.ToolStripMenuItem MnuTools;
         private System.Windows.Forms.ToolStripMenuItem MnuItemHelp;
-        private System.Windows.Forms.ToolStrip toolStripFile;
-        private System.Windows.Forms.ToolStripButton btnSave;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
-        private System.Windows.Forms.ToolStripButton btnClose;
-        private System.Windows.Forms.GroupBox grpOverall;
-        private System.Windows.Forms.Label lblYen8;
-        private System.Windows.Forms.Label lblYen7;
-        private System.Windows.Forms.Label lblTotalExpense;
-        private System.Windows.Forms.Label lblTotalIncome;
-        private System.Windows.Forms.TextBox txtTotalExpense;
-        private System.Windows.Forms.TextBox txtTotalIncome;
-        private System.Windows.Forms.Button btnPayAllDebt;
-        private System.Windows.Forms.TextBox txtCashBalance;
-        private System.Windows.Forms.TextBox txtTotalDebt;
-        private System.Windows.Forms.Label lblYen11;
-        private System.Windows.Forms.TextBox txtNetAsset;
-        private System.Windows.Forms.Label lblYen10;
-        private System.Windows.Forms.Label lblNetAsset;
-        private System.Windows.Forms.Label lblYen9;
-        private System.Windows.Forms.Label lblCashBalance;
-        private System.Windows.Forms.Label lblTotalDebt;
-        private System.Windows.Forms.Panel panelMonthHeader;
-        private System.Windows.Forms.Panel panelHeader;
-        private System.Windows.Forms.Panel panelMonth;
-        private System.Windows.Forms.Label lblYen3;
-        private System.Windows.Forms.TextBox txtDebt;
-        private System.Windows.Forms.Label lblYen2;
-        private System.Windows.Forms.Button btnPayThisMonth;
-        private System.Windows.Forms.Label lblExpense;
-        private System.Windows.Forms.TextBox txtExpense;
-        private System.Windows.Forms.Label lblDebt;
-        private System.Windows.Forms.Label lblYen1;
-        private System.Windows.Forms.Label lblIncome;
-        private System.Windows.Forms.TextBox txtIncome;
-        private System.Windows.Forms.DateTimePicker dtpThisMonth;
-        private System.Windows.Forms.Label lblThisMonth;
-        private System.Windows.Forms.GroupBox grpFunds;
-        private System.Windows.Forms.Label lblFundSum;
-        private System.Windows.Forms.Label lblEntertain;
-        private System.Windows.Forms.Label lblHouse;
-        private System.Windows.Forms.Label lblBeauty;
-        private System.Windows.Forms.ProgressBar prgFundSum;
-        private System.Windows.Forms.ProgressBar prgFood;
-        private System.Windows.Forms.ProgressBar prgHouse;
-        private System.Windows.Forms.ProgressBar prgBeauty;
-        private System.Windows.Forms.ProgressBar prgEntertain;
-        private System.Windows.Forms.ProgressBar prgEvent;
-        private System.Windows.Forms.ProgressBar prgGoods;
-        private System.Windows.Forms.ProgressBar prgHealth;
-        private System.Windows.Forms.Label lblEtc;
-        private System.Windows.Forms.Label lblTraffic;
-        private System.Windows.Forms.Label lblHealth;
-        private System.Windows.Forms.Label lblGoods;
-        private System.Windows.Forms.Label lblEvent;
-        private System.Windows.Forms.Label lblFood;
-        private System.Windows.Forms.ProgressBar prgTraffic;
-        private System.Windows.Forms.ProgressBar prgEtc;
-        private System.Windows.Forms.Label lblNote;
-        private System.Windows.Forms.Label lblYen4;
-        private System.Windows.Forms.TextBox txtSavings;
-        private System.Windows.Forms.Label lblSavings;
-        private System.Windows.Forms.RichTextBox txtNote;
-        private System.Windows.Forms.ToolStrip toolStripEdit;
-        private System.Windows.Forms.ToolStripButton btnAddTransaction;
-        private System.Windows.Forms.ToolStripButton btnDeleteTransaction;
         private System.Windows.Forms.ToolStrip toolStripTool;
         private System.Windows.Forms.ToolStripButton btnStatistics;
-        private System.Windows.Forms.ToolStripButton toolStripButton3;
+        private System.Windows.Forms.ToolStripButton btnIncome;
         private System.Windows.Forms.ToolStripButton btnSetting;
         private System.Windows.Forms.StatusStrip statusStrip1;
-        private System.Windows.Forms.Panel panelTransactionGrid;
         private System.Windows.Forms.ToolStripMenuItem MnuDisplay;
         private System.Windows.Forms.ToolStripMenuItem MnuShowAllTransactions;
+        private System.Windows.Forms.Panel panelTransactionGrid;
+        private System.Windows.Forms.Panel panelMonthHeader;
+        private System.Windows.Forms.Panel panelHeader;
         private System.Windows.Forms.GroupBox grpFind;
+        private System.Windows.Forms.Label lblPayMethod;
+        private System.Windows.Forms.CheckBox chkPayCredit;
+        private System.Windows.Forms.CheckBox chkPayCash;
         private CheckedComboBox ccbCategories;
         private System.Windows.Forms.Button btnFind;
         private System.Windows.Forms.DateTimePicker dtpEndDay;
@@ -1438,8 +863,29 @@
         private System.Windows.Forms.Label lblMoneyMax;
         private System.Windows.Forms.TextBox txtMoneyMin;
         private System.Windows.Forms.Label lblMoneyMin;
-        private System.Windows.Forms.Label lblPayMethod;
-        private System.Windows.Forms.CheckBox chkPayCredit;
-        private System.Windows.Forms.CheckBox chkPayCash;
+        private System.Windows.Forms.Panel panelMonth;
+        private System.Windows.Forms.Label lblYen4;
+        private System.Windows.Forms.TextBox txtSavings;
+        private System.Windows.Forms.Label lblSavings;
+        private System.Windows.Forms.Label lblYen3;
+        private System.Windows.Forms.TextBox txtDebt;
+        private System.Windows.Forms.Label lblYen2;
+        private System.Windows.Forms.Button btnPayThisMonth;
+        private System.Windows.Forms.Label lblExpense;
+        private System.Windows.Forms.TextBox txtExpense;
+        private System.Windows.Forms.Label lblDebt;
+        private System.Windows.Forms.Label lblYen1;
+        private System.Windows.Forms.Label lblIncome;
+        private System.Windows.Forms.TextBox txtIncome;
+        private System.Windows.Forms.DateTimePicker dtpThisMonth;
+        private System.Windows.Forms.Label lblThisMonth;
+        private System.Windows.Forms.Button btnKaizyo;
+        private System.Windows.Forms.ToolStripButton btnAddTransaction;
+        private System.Windows.Forms.ToolStripButton btnDeleteTransaction;
+        private System.Windows.Forms.ToolStripButton btnClose;
+        private System.Windows.Forms.ToolStripButton btnSave;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
     }
 }

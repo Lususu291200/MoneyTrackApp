@@ -318,5 +318,24 @@ namespace MoneyTrack.Models
 
             return year * 100 + month;
         }
+
+        /// <summary>
+        /// 収入取引のみを全月から取得する。
+        /// （IsDeleted = false のみ対象）
+        /// </summary>
+        public IEnumerable<TransactionRec> GetAllIncomes()
+        {
+            foreach (var month in _months.Values)
+            {
+                foreach (var t in month.Transactions)
+                {
+                    if (!t.IsDeleted &&
+                        t.Type == TransactionRec.TransactionType.Income)
+                    {
+                        yield return t;
+                    }
+                }
+            }
+        }
     }
 }

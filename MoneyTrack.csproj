@@ -121,6 +121,9 @@
     </Compile>
     <Compile Include="Controls\DataGridViewCalendarCell.cs" />
     <Compile Include="Controls\DataGridViewCalendarColumn.cs" />
+    <Compile Include="Controls\IncomeGrid.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Controls\TransactionGrid.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -136,6 +139,18 @@
     <Compile Include="Data\IDataHandler.cs" />
     <Compile Include="Data\RecurringBudgetDataHandler.cs" />
     <Compile Include="Data\TransactionDataHandler.cs" />
+    <Compile Include="Forms\DashboardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\DashboardForm.Designer.cs">
+      <DependentUpon>DashboardForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\IncomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\IncomeForm.Designer.cs">
+      <DependentUpon>IncomeForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\NewBookNameForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -173,6 +188,12 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>AppText.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\DashboardForm.resx">
+      <DependentUpon>DashboardForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\IncomeForm.resx">
+      <DependentUpon>IncomeForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\NewBookNameForm.resx">
       <DependentUpon>NewBookNameForm.cs</DependentUpon>

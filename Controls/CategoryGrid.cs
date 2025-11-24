@@ -52,11 +52,13 @@ namespace MoneyTrackApp.Controls
         {
             Grid.Columns.Clear();
 
+            // カテゴリ名
             DataGridViewTextBoxColumn nameCol = new DataGridViewTextBoxColumn();
             nameCol.Name = ColName;
             nameCol.HeaderText = "カテゴリ名";
             nameCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 
+            // 種別（支出／収入）
             DataGridViewComboBoxColumn typeCol = new DataGridViewComboBoxColumn();
             typeCol.Name = ColType;
             typeCol.HeaderText = "種別";
@@ -73,6 +75,7 @@ namespace MoneyTrackApp.Controls
             Grid.Columns.Add(nameCol);
             Grid.Columns.Add(typeCol);
 
+            // ヘッダー書式
             Font headerFont = new Font("MS Gothic", 9, FontStyle.Bold);
             int i;
             for (i = 0; i < Grid.Columns.Count; i++)
@@ -96,10 +99,8 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 行ヘッダに行番号(STT)を描画する。
+        /// 行ヘッダに行番号を描画する。
         /// </summary>
-        /// <param name="sender">イベント送信元</param>
-        /// <param name="e">描画イベント引数</param>
         private void Grid_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
         {
             string number = (e.RowIndex + 1).ToString();
@@ -118,26 +119,39 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// セル編集終了時に、内部 CategoryRec データへ値を反映する。
+        /// セル編集終了時に内部データへ反映する。
+        /// 種別変更時は使用中チェックを行い、使用中であれば元に戻す。
         /// </summary>
-        /// <param name="sender">イベント送信元</param>
-        /// <param name="e">イベント引数</param>
         private void Grid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0)
+            {
+                return;
+            }
 
             DataGridViewRow row = Grid.Rows[e.RowIndex];
             CategoryRec rec = row.Tag as CategoryRec;
-            if (rec == null) return;
+            if (rec == null)
+            {
+                return;
+            }
 
             string col = Grid.Columns[e.ColumnIndex].Name;
 
+            // カテゴリ名変更
             if (col == ColName)
             {
-                rec.Name = Convert.ToString(row.Cells[ColName].Value) ?? string.Empty;
+                rec.Name = Convert.ToString(row.Cells[ColName].Value);
+                if (rec.Name == null)
+                {
+                    rec.Name = string.Empty;
+                }
                 RaiseCategoriesChanged();
+                return;
             }
-            else if (col == ColType)
+
+            // 種別変更
+            if (col == ColType)
             {
                 int typeValue;
                 if (!int.TryParse(Convert.ToString(row.Cells[ColType].Value), out typeValue))
@@ -148,25 +162,28 @@ namespace MoneyTrackApp.Controls
                 TransactionRec.TransactionType newType =
                     (TransactionRec.TransactionType)typeValue;
 
-                // Expense → Income に変更しようとしている場合、使用中かチェック
-                if (rec.Type == TransactionRec.TransactionType.Expense &&
-                    newType == TransactionRec.TransactionType.Income)
+                // 変更なしなら何もしない
+                if (rec.Type == newType)
                 {
-                    if (IsCategoryUsed(rec.Id))
-                    {
-                        MessageBox.Show(
-                            "このカテゴリは既に予算に使用されています。\n" +
-                            "支出から収入に変更することはできません。",
-                            "変更不可",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Warning);
-
-                        // UI を元に戻す
-                        row.Cells[ColType].Value = (int)rec.Type;
-                        return;
-                    }
+                    return;
                 }
 
+                // すでに取引または予算で使用されているカテゴリは種別変更禁止
+                if (IsCategoryUsed(rec.Id))
+                {
+                    MessageBox.Show(
+                        "このカテゴリは既に取引または予算で使用されています。\n" +
+                        "種別を変更することはできません。",
+                        "変更不可",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    // UI を元に戻す
+                    row.Cells[ColType].Value = (int)rec.Type;
+                    return;
+                }
+
+                // 使用されていない場合のみ種別変更を反映
                 rec.Type = newType;
                 RaiseCategoriesChanged();
             }
@@ -285,7 +302,6 @@ namespace MoneyTrackApp.Controls
         /// <summary>
         /// 一時的な負の ID 値を生成する。
         /// </summary>
-        /// <returns>新しい一時ID</returns>
         private int GetNewTempId()
         {
             if (_categories.Count == 0) return -1;
@@ -316,10 +332,12 @@ namespace MoneyTrackApp.Controls
             CategoryRec rec = row.Tag as CategoryRec;
             if (rec == null) return;
 
+            // 既に使用中のカテゴリは削除禁止
             if (IsCategoryUsed(rec.Id))
             {
                 MessageBox.Show(
-                    "このカテゴリは既に予算に使用されています。\n削除することはできません。",
+                    "このカテゴリは既に取引または予算で使用されています。\n" +
+                    "削除することはできません。",
                     "削除不可",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -372,8 +390,6 @@ namespace MoneyTrackApp.Controls
         /// グリッド上のカテゴリ入力を検証する。
         /// 空欄・未選択のチェックを行う。
         /// </summary>
-        /// <param name="errorMessage">エラー内容（エラー時）</param>
-        /// <returns>true：正常 / false：エラーあり</returns>
         public bool ValidateAllRows(out string errorMessage)
         {
             int i;
@@ -405,7 +421,6 @@ namespace MoneyTrackApp.Controls
         /// <summary>
         /// 初期スナップショットから変更されているかどうかを判定する。
         /// </summary>
-        /// <returns>true：変更あり / false：変更なし</returns>
         public bool HasChanged()
         {
             if (_categories.Count != _originalSnapshot.Count) return true;
@@ -425,9 +440,6 @@ namespace MoneyTrackApp.Controls
         /// <summary>
         /// 2つの CategoryRec が同じかどうか比較する。
         /// </summary>
-        /// <param name="a">比較対象1</param>
-        /// <param name="b">比較対象2</param>
-        /// <returns>true：同じ / false：異なる</returns>
         private bool IsSame(CategoryRec a, CategoryRec b)
         {
             if (a == null && b == null) return true;
@@ -445,7 +457,6 @@ namespace MoneyTrackApp.Controls
         /// YosanGrid への参照を設定する。
         /// カテゴリ使用中チェックに利用する。
         /// </summary>
-        /// <param name="yosanGrid">繰返予算グリッド</param>
         public void AttachYosanGrid(YosanGrid yosanGrid)
         {
             _yosanGrid = yosanGrid;
@@ -453,9 +464,8 @@ namespace MoneyTrackApp.Controls
 
         /// <summary>
         /// 編集中カテゴリのコピーを取得する。
-        /// YosanGrid 側でコンボボックス DataSource として利用する。
+        /// YosanGrid 側でコンボボックスの DataSource として利用する。
         /// </summary>
-        /// <returns>カテゴリのコピー一覧</returns>
         public List<CategoryRec> GetEditingCategoriesCopy()
         {
             List<CategoryRec> list = new List<CategoryRec>();
@@ -485,14 +495,20 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 指定カテゴリが既に予算で使用されているかどうかを判定する。
-        /// 繰返予算（YosanGrid 編集中）および通常月予算を対象とする。
+        /// 指定カテゴリが既に予算または取引で使用されているかどうかを判定する。
+        /// ・繰返予算（画面編集中）
+        /// ・通常月予算
+        /// ・全取引（支出／収入）
+        /// を対象とする。
         /// </summary>
-        /// <param name="categoryId">カテゴリID</param>
-        /// <returns>true：使用中 / false：未使用</returns>
         private bool IsCategoryUsed(int categoryId)
         {
-            // 1. 繰返予算（画面編集中）
+            if (categoryId <= 0)
+            {
+                return false;
+            }
+
+            // 繰返予算（画面編集中）
             if (_yosanGrid != null)
             {
                 if (_yosanGrid.IsCategoryUsedInRecurring(categoryId))
@@ -501,10 +517,14 @@ namespace MoneyTrackApp.Controls
                 }
             }
 
-            // 2. 通常月予算（既存データ）
+            // 現在のブック取得
             BookRec book = AppData.Instance.CurrentBook;
-            if (book == null) return false;
+            if (book == null)
+            {
+                return false;
+            }
 
+            // 通常月予算
             foreach (MonthRec m in book.GetAllMonths())
             {
                 int i;
@@ -512,6 +532,26 @@ namespace MoneyTrackApp.Controls
                 {
                     BudgetRec b = m.Budgets[i];
                     if (b.CategoryId == categoryId)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            // 取引（支出／収入共通）
+            foreach (MonthRec m in book.GetAllMonths())
+            {
+                int j;
+                for (j = 0; j < m.Transactions.Count; j++)
+                {
+                    TransactionRec t = m.Transactions[j];
+
+                    if (t.IsDeleted)
+                    {
+                        continue;
+                    }
+
+                    if (t.CategoryId.HasValue && t.CategoryId.Value == categoryId)
                     {
                         return true;
                     }

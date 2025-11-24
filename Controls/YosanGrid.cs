@@ -80,7 +80,7 @@ namespace MoneyTrackApp.Controls
             _categoryColumn = new DataGridViewComboBoxColumn();
             _categoryColumn.Name = ColCategory;
             _categoryColumn.HeaderText = "カテゴリ";
-            _categoryColumn.Width = 180;
+            _categoryColumn.Width = 150;
             _categoryColumn.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
             _categoryColumn.DisplayMember = "Name";
             _categoryColumn.ValueMember = "Id";
@@ -89,17 +89,17 @@ namespace MoneyTrackApp.Controls
             DataGridViewTextBoxColumn startCol = new DataGridViewTextBoxColumn();
             startCol.Name = ColStartYm;
             startCol.HeaderText = "開始";
-            startCol.Width = 100;
+            startCol.Width = 80;
 
             DataGridViewTextBoxColumn endCol = new DataGridViewTextBoxColumn();
             endCol.Name = ColEndYm;
             endCol.HeaderText = "終了";
-            endCol.Width = 120;
+            endCol.Width = 80;
 
             DataGridViewTextBoxColumn limitCol = new DataGridViewTextBoxColumn();
             limitCol.Name = ColLimit;
             limitCol.HeaderText = "上限金額";
-            limitCol.Width = 120;
+            limitCol.Width = 130;
             limitCol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             limitCol.DefaultCellStyle.Format = "N0";
 
