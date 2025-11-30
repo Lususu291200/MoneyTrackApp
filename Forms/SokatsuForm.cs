@@ -21,6 +21,11 @@ namespace MoneyTrack.Forms
         private TransactionGrid TransactionGrid;
 
         /// <summary>
+        /// 年月コンボ変更中かどうか（RowEdited からは触らないためのフラグ）
+        /// </summary>
+        private bool _isChangingMonthByPicker = false;
+
+        /// <summary>
         /// フォーム初期化
         /// </summary>
         public SokatsuForm()
@@ -49,9 +54,19 @@ namespace MoneyTrack.Forms
         {
             dtpThisMonth.ValueChanged += (s, e) =>
             {
-                if (!AppState.Instance.IsDisplayAllMonth)
+                if (AppState.Instance.IsDisplayAllMonth)
+                {
+                    return;
+                }
+
+                _isChangingMonthByPicker = true;
+                try
                 {
                     RefreshAll();
+                }
+                finally
+                {
+                    _isChangingMonthByPicker = false;
                 }
             };
 
@@ -64,18 +79,44 @@ namespace MoneyTrack.Forms
         /// <summary>
         /// 行編集完了時の処理
         /// </summary>
+        /// <summary>
+        /// 行編集完了時の処理
+        /// </summary>
         private void OnTransactionRowEdited(object sender, TransactionRowEventArgs e)
         {
-            // 全期間表示の場合
             if (AppState.Instance.IsDisplayAllMonth)
             {
-                LoadGridFromAppData();
-                UpdateMonthlySummary();
+                BeginInvoke(new Action(UpdateMonthlySummary));
                 return;
             }
 
-            LoadGridFromAppData();
-            UpdateMonthlySummary();
+            if (_isChangingMonthByPicker)
+            {
+                BeginInvoke(new Action(UpdateMonthlySummary));
+                return;
+            }
+
+            var rec = e.Data;
+
+            // 月が変わったときだけ、画面を移動
+            int editedYm = rec.Date.Year * 100 + rec.Date.Month;
+            int currentYm = AppState.Instance.CurrentMonth.Year * 100 + AppState.Instance.CurrentMonth.Month;
+
+            if (editedYm != currentYm)
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    dtpThisMonth.Value = rec.Date;
+                    AppState.Instance.CurrentMonth = rec.Date;
+
+                    LoadGridFromAppData();   // ← 月が変わった場合のみリロード
+                    UpdateMonthlySummary();
+                }));
+                return;
+            }
+
+            // 同じ月なら Grid の再読み込みは絶対にしない！
+            BeginInvoke(new Action(UpdateMonthlySummary));
         }
 
         /// <summary>

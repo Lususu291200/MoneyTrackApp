@@ -43,6 +43,9 @@ namespace MoneyTrackApp.Controls
             Grid.RowHeadersWidth = 48;
 
             Grid.CellPainting += DrawRowHeaderNumber;
+
+            Grid.MultiSelect = false;
+            Grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
         }
 
         protected override void InitializeColumns()
@@ -149,6 +152,22 @@ namespace MoneyTrackApp.Controls
             };
 
             Grid.KeyDown += Grid_KeyDown;
+
+            Grid.CellEndEdit += (s, e2) =>
+            {
+                CommitCurrentRow();
+            };
+
+            Grid.CurrentCellDirtyStateChanged += (s, e2) =>
+            {
+                if (Grid.IsCurrentCellDirty)
+                    Grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            };
+
+            Grid.CellValidating += (s, e2) =>
+            {
+                Grid.EndEdit();
+            };
         }
 
         private void Grid_KeyDown(object sender, KeyEventArgs e)
