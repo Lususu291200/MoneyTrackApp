@@ -181,8 +181,12 @@ public class CheckedComboBox : ComboBox
         }
 
         _isInternalCheckChange = false;
-        UpdateText();
-        SelectedItemsChanged?.Invoke(this, EventArgs.Empty);
+
+        BeginInvoke(new Action(() =>
+        {
+            UpdateText();
+            SelectedItemsChanged?.Invoke(this, EventArgs.Empty);
+        }));
     }
 
     /// <summary>

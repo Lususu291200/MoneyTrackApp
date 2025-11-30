@@ -36,6 +36,7 @@
             this.btnOK = new System.Windows.Forms.Button();
             this.btnDelete = new System.Windows.Forms.Button();
             this.btnAdd = new System.Windows.Forms.Button();
+            this.tabFixedAmount = new System.Windows.Forms.TabPage();
             this.SettingTab.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -43,6 +44,7 @@
             // 
             this.SettingTab.Controls.Add(this.tpCategories);
             this.SettingTab.Controls.Add(this.tpYosan);
+            this.SettingTab.Controls.Add(this.tabFixedAmount);
             this.SettingTab.Location = new System.Drawing.Point(12, 12);
             this.SettingTab.Name = "SettingTab";
             this.SettingTab.SelectedIndex = 0;
@@ -109,6 +111,16 @@
             this.btnAdd.UseVisualStyleBackColor = true;
             this.btnAdd.Click += new System.EventHandler(this.btnAdd_Click);
             // 
+            // tabFixedAmount
+            // 
+            this.tabFixedAmount.Location = new System.Drawing.Point(4, 22);
+            this.tabFixedAmount.Name = "tabFixedAmount";
+            this.tabFixedAmount.Padding = new System.Windows.Forms.Padding(3);
+            this.tabFixedAmount.Size = new System.Drawing.Size(519, 358);
+            this.tabFixedAmount.TabIndex = 2;
+            this.tabFixedAmount.Text = "固定金額";
+            this.tabFixedAmount.UseVisualStyleBackColor = true;
+            // 
             // SettingForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -139,5 +151,6 @@
         private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnAdd;
         private System.Windows.Forms.TabPage tpYosan;
+        private System.Windows.Forms.TabPage tabFixedAmount;
     }
 }

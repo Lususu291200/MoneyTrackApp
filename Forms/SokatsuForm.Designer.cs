@@ -85,17 +85,18 @@
             this.MnuTools = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuItemHelp = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripTool = new System.Windows.Forms.ToolStrip();
+            this.btnSave = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
+            this.btnAddTransaction = new System.Windows.Forms.ToolStripButton();
+            this.btnQuickInput = new System.Windows.Forms.ToolStripButton();
+            this.btnDeleteTransaction = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.btnIncome = new System.Windows.Forms.ToolStripButton();
             this.btnStatistics = new System.Windows.Forms.ToolStripButton();
             this.btnSetting = new System.Windows.Forms.ToolStripButton();
-            this.ccbCategories = new CheckedComboBox();
-            this.btnAddTransaction = new System.Windows.Forms.ToolStripButton();
-            this.btnDeleteTransaction = new System.Windows.Forms.ToolStripButton();
-            this.btnClose = new System.Windows.Forms.ToolStripButton();
-            this.btnSave = new System.Windows.Forms.ToolStripButton();
-            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
+            this.btnClose = new System.Windows.Forms.ToolStripButton();
+            this.ccbCategories = new CheckedComboBox();
             this.toolStripContainer1.ContentPanel.SuspendLayout();
             this.toolStripContainer1.TopToolStripPanel.SuspendLayout();
             this.toolStripContainer1.SuspendLayout();
@@ -534,7 +535,7 @@
             this.lblThisMonth.BackColor = System.Drawing.Color.Transparent;
             this.lblThisMonth.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.lblThisMonth.ForeColor = System.Drawing.Color.Red;
-            this.lblThisMonth.Location = new System.Drawing.Point(-1, 6);
+            this.lblThisMonth.Location = new System.Drawing.Point(-1, 5);
             this.lblThisMonth.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblThisMonth.Name = "lblThisMonth";
             this.lblThisMonth.Size = new System.Drawing.Size(70, 26);
@@ -676,6 +677,7 @@
             this.btnSave,
             this.toolStripSeparator2,
             this.btnAddTransaction,
+            this.btnQuickInput,
             this.btnDeleteTransaction,
             this.toolStripSeparator3,
             this.btnIncome,
@@ -685,9 +687,61 @@
             this.btnClose});
             this.toolStripTool.Location = new System.Drawing.Point(3, 24);
             this.toolStripTool.Name = "toolStripTool";
-            this.toolStripTool.Size = new System.Drawing.Size(404, 44);
+            this.toolStripTool.Size = new System.Drawing.Size(476, 44);
             this.toolStripTool.TabIndex = 8;
             this.toolStripTool.Text = "toolStrip2";
+            // 
+            // btnSave
+            // 
+            this.btnSave.Image = ((System.Drawing.Image)(resources.GetObject("btnSave.Image")));
+            this.btnSave.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnSave.Name = "btnSave";
+            this.btnSave.Size = new System.Drawing.Size(37, 41);
+            this.btnSave.Text = "保存";
+            this.btnSave.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnSave.Click += new System.EventHandler(this.ControlButtonClick);
+            // 
+            // toolStripSeparator2
+            // 
+            this.toolStripSeparator2.Name = "toolStripSeparator2";
+            this.toolStripSeparator2.Size = new System.Drawing.Size(6, 44);
+            // 
+            // btnAddTransaction
+            // 
+            this.btnAddTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnAddTransaction.Image")));
+            this.btnAddTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnAddTransaction.Name = "btnAddTransaction";
+            this.btnAddTransaction.Size = new System.Drawing.Size(63, 41);
+            this.btnAddTransaction.Text = "支出追加";
+            this.btnAddTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.btnAddTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnAddTransaction.Click += new System.EventHandler(this.ControlButtonClick);
+            // 
+            // btnQuickInput
+            // 
+            this.btnQuickInput.Image = ((System.Drawing.Image)(resources.GetObject("btnQuickInput.Image")));
+            this.btnQuickInput.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnQuickInput.Name = "btnQuickInput";
+            this.btnQuickInput.Size = new System.Drawing.Size(72, 41);
+            this.btnQuickInput.Text = "クイック入力";
+            this.btnQuickInput.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnQuickInput.Click += new System.EventHandler(this.ControlButtonClick);
+            // 
+            // btnDeleteTransaction
+            // 
+            this.btnDeleteTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnDeleteTransaction.Image")));
+            this.btnDeleteTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnDeleteTransaction.Name = "btnDeleteTransaction";
+            this.btnDeleteTransaction.Size = new System.Drawing.Size(63, 41);
+            this.btnDeleteTransaction.Text = "支出削除";
+            this.btnDeleteTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.btnDeleteTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            // 
+            // toolStripSeparator3
+            // 
+            this.toolStripSeparator3.Name = "toolStripSeparator3";
+            this.toolStripSeparator3.Size = new System.Drawing.Size(6, 44);
             // 
             // btnIncome
             // 
@@ -709,6 +763,7 @@
             this.btnStatistics.Text = "統計";
             this.btnStatistics.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
             this.btnStatistics.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnStatistics.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // btnSetting
             // 
@@ -721,35 +776,10 @@
             this.btnSetting.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.btnSetting.Click += new System.EventHandler(this.ControlButtonClick);
             // 
-            // ccbCategories
+            // toolStripSeparator4
             // 
-            this.ccbCategories.DropDownHeight = 1;
-            this.ccbCategories.FormattingEnabled = true;
-            this.ccbCategories.IntegralHeight = false;
-            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
-            this.ccbCategories.Name = "ccbCategories";
-            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
-            this.ccbCategories.TabIndex = 58;
-            // 
-            // btnAddTransaction
-            // 
-            this.btnAddTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnAddTransaction.Image")));
-            this.btnAddTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnAddTransaction.Name = "btnAddTransaction";
-            this.btnAddTransaction.Size = new System.Drawing.Size(63, 41);
-            this.btnAddTransaction.Text = "支出追加";
-            this.btnAddTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.btnAddTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            // 
-            // btnDeleteTransaction
-            // 
-            this.btnDeleteTransaction.Image = ((System.Drawing.Image)(resources.GetObject("btnDeleteTransaction.Image")));
-            this.btnDeleteTransaction.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnDeleteTransaction.Name = "btnDeleteTransaction";
-            this.btnDeleteTransaction.Size = new System.Drawing.Size(63, 41);
-            this.btnDeleteTransaction.Text = "支出削除";
-            this.btnDeleteTransaction.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.btnDeleteTransaction.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.toolStripSeparator4.Name = "toolStripSeparator4";
+            this.toolStripSeparator4.Size = new System.Drawing.Size(6, 44);
             // 
             // btnClose
             // 
@@ -760,30 +790,15 @@
             this.btnClose.Text = "閉じる";
             this.btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             // 
-            // btnSave
+            // ccbCategories
             // 
-            this.btnSave.Image = ((System.Drawing.Image)(resources.GetObject("btnSave.Image")));
-            this.btnSave.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(37, 41);
-            this.btnSave.Text = "保存";
-            this.btnSave.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            // 
-            // toolStripSeparator2
-            // 
-            this.toolStripSeparator2.Name = "toolStripSeparator2";
-            this.toolStripSeparator2.Size = new System.Drawing.Size(6, 44);
-            // 
-            // toolStripSeparator3
-            // 
-            this.toolStripSeparator3.Name = "toolStripSeparator3";
-            this.toolStripSeparator3.Size = new System.Drawing.Size(6, 44);
-            // 
-            // toolStripSeparator4
-            // 
-            this.toolStripSeparator4.Name = "toolStripSeparator4";
-            this.toolStripSeparator4.Size = new System.Drawing.Size(6, 44);
+            this.ccbCategories.DropDownHeight = 1;
+            this.ccbCategories.FormattingEnabled = true;
+            this.ccbCategories.IntegralHeight = false;
+            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
+            this.ccbCategories.Name = "ccbCategories";
+            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
+            this.ccbCategories.TabIndex = 58;
             // 
             // SokatsuForm
             // 
@@ -887,5 +902,6 @@
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
+        private System.Windows.Forms.ToolStripButton btnQuickInput;
     }
 }

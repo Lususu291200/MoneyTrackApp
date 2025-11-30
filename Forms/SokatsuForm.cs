@@ -106,7 +106,12 @@ namespace MoneyTrack.Forms
                 case "btnKaizyo":
                     ClearFilter();
                     break;
-
+                case "btnStatistics":
+                    OpenDashboard();
+                    break;
+                case "btnQuickInput":
+                    OpenQuickInput();
+                    break;
             }
         }
 
@@ -160,6 +165,51 @@ namespace MoneyTrack.Forms
                     var manager = new DataManager(cs);
                     manager.AddHandler(new TransactionDataHandler(AppData.Instance));
                     manager.LoadAll();
+                    RefreshAll(true);
+                }
+            }
+        }
+
+        /// <summary>
+        /// ダッシュボード画面を開く
+        /// </summary>
+        private void OpenDashboard()
+        {
+            using (var dlg = new DashboardForm())
+            {
+                dlg.ShowDialog(this);
+            }
+        }
+
+        /// <summary>
+        /// クイック入力画面を開く。
+        /// 登録された取引は今日の日付になるため、画面側も今日の月に移動して再読み込みする。
+        /// </summary>
+        private void OpenQuickInput()
+        {
+            // 支出カテゴリが存在しない場合はエラーを表示して開かせない
+            var hasCategory = AppData.Instance.Categories.Values
+                .Any(x => x.Type == TransactionRec.TransactionType.Expense);
+
+            if (!hasCategory)
+            {
+                MessageBox.Show("支出カテゴリが未作成のため、クイック入力を開くことができません。",
+                    "確認", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (var dlg = new QuickInputForm())
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    // QuickInput で作成された取引の日付は今日になる
+                    DateTime today = DateTime.Today;
+
+                    // 表示中の年月を今日に合わせる
+                    AppState.Instance.CurrentMonth = today;
+                    dtpThisMonth.Value = today;
+
+                    // カテゴリ再読込とグリッド更新
                     RefreshAll(true);
                 }
             }
@@ -227,65 +277,76 @@ namespace MoneyTrack.Forms
         /// </summary>
         private void ApplyFilter()
         {
-            var list = GetBaseList();
+            // ベースとなる一覧（削除フラグ OFF、支出のみ）
+            var query = GetBaseList().AsEnumerable();
 
-            // 購入項目名
+            // 購入項目名（部分一致）
             string name = textBoxItemsName.Text.Trim();
-            if (name != "")
+            if (!string.IsNullOrEmpty(name))
             {
-                list = list.Where(t => t.ItemName.Contains(name)).ToList();
+                query = query.Where(t => t.ItemName != null && t.ItemName.Contains(name));
             }
 
             // 金額下限
-            if (decimal.TryParse(txtMoneyMin.Text, out var min))
+            string minText = txtMoneyMin.Text.Trim();
+            if (!string.IsNullOrEmpty(minText) && decimal.TryParse(minText, out var min))
             {
-                list = list.Where(t => t.Amount >= min).ToList();
+                query = query.Where(t => t.Amount >= min);
             }
 
             // 金額上限
-            if (decimal.TryParse(txtMoneyMax.Text, out var max))
+            string maxText = txtMoneyMax.Text.Trim();
+            if (!string.IsNullOrEmpty(maxText) && decimal.TryParse(maxText, out var max))
             {
-                list = list.Where(t => t.Amount <= max).ToList();
+                query = query.Where(t => t.Amount <= max);
             }
 
-            // 日付範囲
+            // 日付範囲（両端含む）
             DateTime start = dtpStartDay.Value.Date;
             DateTime end = dtpEndDay.Value.Date;
+            if (end < start)
+            {
+                // 万が一、終了日の方が前になっていたら入れ替える
+                var tmp = start;
+                start = end;
+                end = tmp;
+            }
+            query = query.Where(t => t.Date.Date >= start && t.Date.Date <= end);
 
-            list = list.Where(t => t.Date.Date >= start &&
-                                   t.Date.Date <= end).ToList();
-
-            // 支払方法
+            // 支払方法（チェックされているもののみ許可）
             bool useCash = chkPayCash.Checked;
             bool useCredit = chkPayCredit.Checked;
-
             if (useCash || useCredit)
             {
-                list = list.Where(t =>
+                query = query.Where(t =>
                     (useCash && t.PaymentMethod == AppText.PaymentMethod_Cash) ||
-                    (useCredit && t.PaymentMethod == AppText.PaymentMethod_CreditCard)
-                ).ToList();
+                    (useCredit && t.PaymentMethod == AppText.PaymentMethod_CreditCard));
             }
 
-            // カテゴリ
+            // カテゴリ（チェックされたカテゴリのみ許可）
             var selectedCats = ccbCategories.GetCheckedItems();
             if (selectedCats.Count > 0)
             {
+                // 「カテゴリ名 → カテゴリID」の辞書を作成（支出カテゴリのみ）
                 var dict = AppData.Instance.Categories
-                            .Where(x => x.Value.Type == TransactionRec.TransactionType.Expense)
-                            .ToDictionary(x => x.Value.Name, x => x.Key);
+                    .Where(x => x.Value.Type == TransactionRec.TransactionType.Expense)
+                    .ToDictionary(x => x.Value.Name, x => x.Key);
 
                 var allowIds = selectedCats
-                                .Where(dict.ContainsKey)
-                                .Select(x => dict[x])
-                                .ToHashSet();
+                    .Where(dict.ContainsKey)
+                    .Select(x => dict[x])
+                    .ToHashSet();
 
-                list = list.Where(t => t.CategoryId.HasValue &&
-                                       allowIds.Contains(t.CategoryId.Value))
-                           .ToList();
+                query = query.Where(t => t.CategoryId.HasValue &&
+                                         allowIds.Contains(t.CategoryId.Value));
             }
 
-            TransactionGrid.LoadFilteredList(list);
+            // 条件に合致したものを日付順で表示
+            var result = query
+                .OrderBy(t => t.Date)
+                .ToList();
+
+            TransactionGrid.LoadFilteredList(result);
         }
 
         /// <summary>

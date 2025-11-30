@@ -52,25 +52,26 @@ namespace MoneyTrack.Forms
 
         /// <summary>
         /// フォームロード時。
-        /// AppState の CurrentMonth を同期し、DB から読み込んだ AppData をグリッドに表示する。
+        /// AppState の CurrentMonth を同期し、AppData の現在内容から収入だけをグリッドに表示する。
+        /// ※ LoadAll は呼ばない（SokatsuForm の未保存データを破壊しないため）
         /// </summary>
         private void IncomeForm_Load(object sender, EventArgs e)
         {
             AppState.Instance.CurrentMonth = dtpThisMonth.Value;
 
-            // すべてのトランザクションを AppData に読み込み
-            _dataManager.LoadAll();
-
-            // 当月の収入だけ表示
+            // AppData（現在メモリにある内容）から収入だけ表示
             _incomeGrid.LoadFromAppData();
         }
 
         /// <summary>
         /// 月変更時。
+        /// ※ DB 再読込は行わず、AppData から収入だけ再描画する。
         /// </summary>
         private void OnMonthChanged(object sender, EventArgs e)
         {
             AppState.Instance.CurrentMonth = dtpThisMonth.Value;
+
+            // DB から読まない
             _incomeGrid.LoadFromAppData();
         }
 
@@ -119,12 +120,13 @@ namespace MoneyTrack.Forms
 
         /// <summary>
         /// OK ボタン（保存）。
-        /// AppData の変更を DB へ保存する。
+        /// AppData の変更を DB へ保存する（収入＋支出の未保存データもすべて保存される）
         /// </summary>
         private void OnOkClicked(object sender, EventArgs e)
         {
             try
             {
+                // AppData（支出・収入）の全変更を保存
                 _dataManager.SaveAll();
 
                 MessageBox.Show(
@@ -133,7 +135,7 @@ namespace MoneyTrack.Forms
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
-                // 再読み込みして最新状態を反映（念のため）
+                // 再描画（DB 再読込はしない）
                 _incomeGrid.LoadFromAppData();
 
                 this.DialogResult = DialogResult.OK;

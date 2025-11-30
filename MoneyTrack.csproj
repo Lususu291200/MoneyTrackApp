@@ -121,6 +121,7 @@
     </Compile>
     <Compile Include="Controls\DataGridViewCalendarCell.cs" />
     <Compile Include="Controls\DataGridViewCalendarColumn.cs" />
+    <Compile Include="Controls\FixedAmountGrid.cs" />
     <Compile Include="Controls\IncomeGrid.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -136,6 +137,7 @@
     <Compile Include="Data\CategoryDataHandler.cs" />
     <Compile Include="Data\DataBaseConfig.cs" />
     <Compile Include="Data\DataManager.cs" />
+    <Compile Include="Data\FixedAmountDataHandler.cs" />
     <Compile Include="Data\IDataHandler.cs" />
     <Compile Include="Data\RecurringBudgetDataHandler.cs" />
     <Compile Include="Data\TransactionDataHandler.cs" />
@@ -163,6 +165,12 @@
     <Compile Include="Forms\BooksForm.Designer.cs">
       <DependentUpon>BooksForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\QuickInputForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\QuickInputForm.Designer.cs">
+      <DependentUpon>QuickInputForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\SettingForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -173,6 +181,7 @@
     <Compile Include="Models\BookRec.cs" />
     <Compile Include="Models\BudgetRec.cs" />
     <Compile Include="Models\CategoryRec.cs" />
+    <Compile Include="Models\FixedAmountRecc.cs" />
     <Compile Include="Models\MonthRec.cs" />
     <Compile Include="Models\RecurringBudgetRec.cs" />
     <Compile Include="Models\TransactionRec.cs" />
@@ -200,6 +209,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\BooksForm.resx">
       <DependentUpon>BooksForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\QuickInputForm.resx">
+      <DependentUpon>QuickInputForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\SettingForm.resx">
       <DependentUpon>SettingForm.cs</DependentUpon>

@@ -28,184 +28,244 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(DashboardForm));
-            this.lblTotalIncome = new System.Windows.Forms.Label();
-            this.lblTotalExpense = new System.Windows.Forms.Label();
-            this.lblTotalDebt = new System.Windows.Forms.Label();
-            this.lblCashBalance = new System.Windows.Forms.Label();
-            this.lblTotalAssets = new System.Windows.Forms.Label();
-            this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.tabAll = new System.Windows.Forms.TabPage();
+            this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.lblTotalDebt = new System.Windows.Forms.Label();
+            this.lblTotalAssets = new System.Windows.Forms.Label();
+            this.lblTotalExpense = new System.Windows.Forms.Label();
+            this.lblCashBalance = new System.Windows.Forms.Label();
+            this.lblTotalIncome = new System.Windows.Forms.Label();
+            this.txtTotalIncome = new System.Windows.Forms.TextBox();
+            this.txtTotalExpense = new System.Windows.Forms.TextBox();
+            this.txtTotalDebt = new System.Windows.Forms.TextBox();
+            this.txtCashBalance = new System.Windows.Forms.TextBox();
+            this.txtTotalAssets = new System.Windows.Forms.TextBox();
+            this.chartTotal = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.tabPage2 = new System.Windows.Forms.TabPage();
-            this.tabMonth = new System.Windows.Forms.TabPage();
+            this.lblYearMonthYosan = new System.Windows.Forms.Label();
+            this.dtpYearMonthYosan = new System.Windows.Forms.DateTimePicker();
+            this.panelYosan = new System.Windows.Forms.Panel();
             this.tabYosan = new System.Windows.Forms.TabControl();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.textBox2 = new System.Windows.Forms.TextBox();
-            this.textBox3 = new System.Windows.Forms.TextBox();
-            this.textBox4 = new System.Windows.Forms.TextBox();
-            this.textBox5 = new System.Windows.Forms.TextBox();
-            this.groupBox1.SuspendLayout();
             this.tabAll.SuspendLayout();
+            this.groupBox1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.chartTotal)).BeginInit();
+            this.tabPage2.SuspendLayout();
             this.tabYosan.SuspendLayout();
             this.SuspendLayout();
             // 
-            // lblTotalIncome
+            // tabAll
             // 
-            this.lblTotalIncome.AutoSize = true;
-            this.lblTotalIncome.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTotalIncome.Location = new System.Drawing.Point(97, 35);
-            this.lblTotalIncome.Name = "lblTotalIncome";
-            this.lblTotalIncome.Size = new System.Drawing.Size(106, 24);
-            this.lblTotalIncome.TabIndex = 0;
-            this.lblTotalIncome.Text = "総収入（１）";
-            // 
-            // lblTotalExpense
-            // 
-            this.lblTotalExpense.AutoSize = true;
-            this.lblTotalExpense.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTotalExpense.Location = new System.Drawing.Point(97, 94);
-            this.lblTotalExpense.Name = "lblTotalExpense";
-            this.lblTotalExpense.Size = new System.Drawing.Size(106, 24);
-            this.lblTotalExpense.TabIndex = 1;
-            this.lblTotalExpense.Text = "総支出（２）";
-            // 
-            // lblTotalDebt
-            // 
-            this.lblTotalDebt.AutoSize = true;
-            this.lblTotalDebt.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTotalDebt.Location = new System.Drawing.Point(117, 153);
-            this.lblTotalDebt.Name = "lblTotalDebt";
-            this.lblTotalDebt.Size = new System.Drawing.Size(86, 24);
-            this.lblTotalDebt.TabIndex = 2;
-            this.lblTotalDebt.Text = "負債（３）";
-            // 
-            // lblCashBalance
-            // 
-            this.lblCashBalance.AutoSize = true;
-            this.lblCashBalance.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblCashBalance.Location = new System.Drawing.Point(9, 212);
-            this.lblCashBalance.Name = "lblCashBalance";
-            this.lblCashBalance.Size = new System.Drawing.Size(194, 24);
-            this.lblCashBalance.TabIndex = 3;
-            this.lblCashBalance.Text = "現金残高（１－２＋３）";
-            // 
-            // lblTotalAssets
-            // 
-            this.lblTotalAssets.AutoSize = true;
-            this.lblTotalAssets.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.lblTotalAssets.Location = new System.Drawing.Point(63, 273);
-            this.lblTotalAssets.Name = "lblTotalAssets";
-            this.lblTotalAssets.Size = new System.Drawing.Size(140, 24);
-            this.lblTotalAssets.TabIndex = 4;
-            this.lblTotalAssets.Text = "総資産（１－２）";
+            this.tabAll.Controls.Add(this.chartTotal);
+            this.tabAll.Controls.Add(this.groupBox1);
+            this.tabAll.Location = new System.Drawing.Point(4, 22);
+            this.tabAll.Name = "tabAll";
+            this.tabAll.Padding = new System.Windows.Forms.Padding(3);
+            this.tabAll.Size = new System.Drawing.Size(467, 623);
+            this.tabAll.TabIndex = 3;
+            this.tabAll.Text = "全体";
+            this.tabAll.UseVisualStyleBackColor = true;
             // 
             // groupBox1
             // 
-            this.groupBox1.Controls.Add(this.textBox5);
-            this.groupBox1.Controls.Add(this.textBox4);
-            this.groupBox1.Controls.Add(this.textBox3);
-            this.groupBox1.Controls.Add(this.textBox2);
-            this.groupBox1.Controls.Add(this.textBox1);
+            this.groupBox1.Controls.Add(this.txtTotalAssets);
+            this.groupBox1.Controls.Add(this.txtCashBalance);
+            this.groupBox1.Controls.Add(this.txtTotalDebt);
+            this.groupBox1.Controls.Add(this.txtTotalExpense);
+            this.groupBox1.Controls.Add(this.txtTotalIncome);
             this.groupBox1.Controls.Add(this.lblTotalIncome);
             this.groupBox1.Controls.Add(this.lblCashBalance);
             this.groupBox1.Controls.Add(this.lblTotalExpense);
             this.groupBox1.Controls.Add(this.lblTotalAssets);
             this.groupBox1.Controls.Add(this.lblTotalDebt);
             this.groupBox1.Font = new System.Drawing.Font("Microsoft Sans Serif", 17F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.groupBox1.Location = new System.Drawing.Point(6, 16);
+            this.groupBox1.Location = new System.Drawing.Point(24, 24);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(502, 336);
+            this.groupBox1.Size = new System.Drawing.Size(409, 273);
             this.groupBox1.TabIndex = 5;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "全体";
             // 
-            // tabAll
+            // lblTotalDebt
             // 
-            this.tabAll.Controls.Add(this.groupBox1);
-            this.tabAll.Location = new System.Drawing.Point(4, 22);
-            this.tabAll.Name = "tabAll";
-            this.tabAll.Padding = new System.Windows.Forms.Padding(3);
-            this.tabAll.Size = new System.Drawing.Size(1243, 468);
-            this.tabAll.TabIndex = 3;
-            this.tabAll.Text = "全体";
-            this.tabAll.UseVisualStyleBackColor = true;
+            this.lblTotalDebt.AutoSize = true;
+            this.lblTotalDebt.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.lblTotalDebt.Location = new System.Drawing.Point(109, 126);
+            this.lblTotalDebt.Name = "lblTotalDebt";
+            this.lblTotalDebt.Size = new System.Drawing.Size(73, 20);
+            this.lblTotalDebt.TabIndex = 2;
+            this.lblTotalDebt.Text = "負債（３）";
+            // 
+            // lblTotalAssets
+            // 
+            this.lblTotalAssets.AutoSize = true;
+            this.lblTotalAssets.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.lblTotalAssets.Location = new System.Drawing.Point(63, 217);
+            this.lblTotalAssets.Name = "lblTotalAssets";
+            this.lblTotalAssets.Size = new System.Drawing.Size(119, 20);
+            this.lblTotalAssets.TabIndex = 4;
+            this.lblTotalAssets.Text = "総資産（１－２）";
+            // 
+            // lblTotalExpense
+            // 
+            this.lblTotalExpense.AutoSize = true;
+            this.lblTotalExpense.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.lblTotalExpense.Location = new System.Drawing.Point(92, 81);
+            this.lblTotalExpense.Name = "lblTotalExpense";
+            this.lblTotalExpense.Size = new System.Drawing.Size(90, 20);
+            this.lblTotalExpense.TabIndex = 1;
+            this.lblTotalExpense.Text = "総支出（２）";
+            // 
+            // lblCashBalance
+            // 
+            this.lblCashBalance.AutoSize = true;
+            this.lblCashBalance.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.lblCashBalance.Location = new System.Drawing.Point(17, 171);
+            this.lblCashBalance.Name = "lblCashBalance";
+            this.lblCashBalance.Size = new System.Drawing.Size(165, 20);
+            this.lblCashBalance.TabIndex = 3;
+            this.lblCashBalance.Text = "現金残高（１－２＋３）";
+            // 
+            // lblTotalIncome
+            // 
+            this.lblTotalIncome.AutoSize = true;
+            this.lblTotalIncome.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.lblTotalIncome.Location = new System.Drawing.Point(92, 37);
+            this.lblTotalIncome.Name = "lblTotalIncome";
+            this.lblTotalIncome.Size = new System.Drawing.Size(90, 20);
+            this.lblTotalIncome.TabIndex = 0;
+            this.lblTotalIncome.Text = "総収入（１）";
+            // 
+            // txtTotalIncome
+            // 
+            this.txtTotalIncome.Enabled = false;
+            this.txtTotalIncome.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.txtTotalIncome.Location = new System.Drawing.Point(188, 34);
+            this.txtTotalIncome.Name = "txtTotalIncome";
+            this.txtTotalIncome.Size = new System.Drawing.Size(200, 26);
+            this.txtTotalIncome.TabIndex = 5;
+            // 
+            // txtTotalExpense
+            // 
+            this.txtTotalExpense.Enabled = false;
+            this.txtTotalExpense.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.txtTotalExpense.Location = new System.Drawing.Point(188, 78);
+            this.txtTotalExpense.Name = "txtTotalExpense";
+            this.txtTotalExpense.Size = new System.Drawing.Size(200, 26);
+            this.txtTotalExpense.TabIndex = 6;
+            // 
+            // txtTotalDebt
+            // 
+            this.txtTotalDebt.Enabled = false;
+            this.txtTotalDebt.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.txtTotalDebt.Location = new System.Drawing.Point(188, 123);
+            this.txtTotalDebt.Name = "txtTotalDebt";
+            this.txtTotalDebt.Size = new System.Drawing.Size(200, 26);
+            this.txtTotalDebt.TabIndex = 7;
+            // 
+            // txtCashBalance
+            // 
+            this.txtCashBalance.Enabled = false;
+            this.txtCashBalance.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.txtCashBalance.Location = new System.Drawing.Point(188, 168);
+            this.txtCashBalance.Name = "txtCashBalance";
+            this.txtCashBalance.Size = new System.Drawing.Size(200, 26);
+            this.txtCashBalance.TabIndex = 8;
+            // 
+            // txtTotalAssets
+            // 
+            this.txtTotalAssets.Enabled = false;
+            this.txtTotalAssets.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.txtTotalAssets.Location = new System.Drawing.Point(188, 214);
+            this.txtTotalAssets.Name = "txtTotalAssets";
+            this.txtTotalAssets.Size = new System.Drawing.Size(200, 26);
+            this.txtTotalAssets.TabIndex = 9;
+            // 
+            // chartTotal
+            // 
+            chartArea1.Name = "ChartArea1";
+            this.chartTotal.ChartAreas.Add(chartArea1);
+            legend1.Name = "Legend1";
+            this.chartTotal.Legends.Add(legend1);
+            this.chartTotal.Location = new System.Drawing.Point(6, 338);
+            this.chartTotal.Name = "chartTotal";
+            series1.ChartArea = "ChartArea1";
+            series1.Legend = "Legend1";
+            series1.Name = "Series1";
+            this.chartTotal.Series.Add(series1);
+            this.chartTotal.Size = new System.Drawing.Size(455, 281);
+            this.chartTotal.TabIndex = 6;
+            this.chartTotal.Text = "chart1";
             // 
             // tabPage2
             // 
+            this.tabPage2.Controls.Add(this.panelYosan);
+            this.tabPage2.Controls.Add(this.dtpYearMonthYosan);
+            this.tabPage2.Controls.Add(this.lblYearMonthYosan);
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(1244, 468);
+            this.tabPage2.Size = new System.Drawing.Size(467, 623);
             this.tabPage2.TabIndex = 2;
             this.tabPage2.Text = "予算";
             this.tabPage2.UseVisualStyleBackColor = true;
             // 
-            // tabMonth
+            // lblYearMonthYosan
             // 
-            this.tabMonth.Location = new System.Drawing.Point(4, 22);
-            this.tabMonth.Name = "tabMonth";
-            this.tabMonth.Padding = new System.Windows.Forms.Padding(3);
-            this.tabMonth.Size = new System.Drawing.Size(1244, 468);
-            this.tabMonth.TabIndex = 1;
-            this.tabMonth.Text = "月別";
-            this.tabMonth.UseVisualStyleBackColor = true;
+            this.lblYearMonthYosan.AutoSize = true;
+            this.lblYearMonthYosan.BackColor = System.Drawing.Color.Transparent;
+            this.lblYearMonthYosan.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.lblYearMonthYosan.ForeColor = System.Drawing.Color.Red;
+            this.lblYearMonthYosan.Location = new System.Drawing.Point(6, 8);
+            this.lblYearMonthYosan.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblYearMonthYosan.Name = "lblYearMonthYosan";
+            this.lblYearMonthYosan.Size = new System.Drawing.Size(70, 26);
+            this.lblYearMonthYosan.TabIndex = 9;
+            this.lblYearMonthYosan.Text = "年月：";
+            // 
+            // dtpYearMonthYosan
+            // 
+            this.dtpYearMonthYosan.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.dtpYearMonthYosan.CalendarFont = new System.Drawing.Font("MS Gothic", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtpYearMonthYosan.CalendarForeColor = System.Drawing.Color.Black;
+            this.dtpYearMonthYosan.CalendarMonthBackground = System.Drawing.SystemColors.Highlight;
+            this.dtpYearMonthYosan.CalendarTitleForeColor = System.Drawing.Color.Red;
+            this.dtpYearMonthYosan.CustomFormat = "yyyy年MM月";
+            this.dtpYearMonthYosan.Font = new System.Drawing.Font("MS Gothic", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
+            this.dtpYearMonthYosan.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpYearMonthYosan.Location = new System.Drawing.Point(80, 6);
+            this.dtpYearMonthYosan.Margin = new System.Windows.Forms.Padding(2);
+            this.dtpYearMonthYosan.Name = "dtpYearMonthYosan";
+            this.dtpYearMonthYosan.ShowUpDown = true;
+            this.dtpYearMonthYosan.Size = new System.Drawing.Size(151, 29);
+            this.dtpYearMonthYosan.TabIndex = 8;
+            this.dtpYearMonthYosan.Value = new System.DateTime(2025, 11, 27, 0, 0, 0, 0);
+            // 
+            // panelYosan
+            // 
+            this.panelYosan.Location = new System.Drawing.Point(15, 51);
+            this.panelYosan.Name = "panelYosan";
+            this.panelYosan.Size = new System.Drawing.Size(428, 555);
+            this.panelYosan.TabIndex = 10;
             // 
             // tabYosan
             // 
-            this.tabYosan.Controls.Add(this.tabMonth);
             this.tabYosan.Controls.Add(this.tabPage2);
             this.tabYosan.Controls.Add(this.tabAll);
-            this.tabYosan.Location = new System.Drawing.Point(12, 12);
+            this.tabYosan.Location = new System.Drawing.Point(13, 12);
             this.tabYosan.Name = "tabYosan";
             this.tabYosan.SelectedIndex = 0;
-            this.tabYosan.Size = new System.Drawing.Size(1251, 494);
+            this.tabYosan.Size = new System.Drawing.Size(475, 649);
             this.tabYosan.TabIndex = 0;
-            // 
-            // textBox1
-            // 
-            this.textBox1.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.textBox1.Location = new System.Drawing.Point(235, 31);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(241, 32);
-            this.textBox1.TabIndex = 5;
-            // 
-            // textBox2
-            // 
-            this.textBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.textBox2.Location = new System.Drawing.Point(235, 90);
-            this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(241, 32);
-            this.textBox2.TabIndex = 6;
-            // 
-            // textBox3
-            // 
-            this.textBox3.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.textBox3.Location = new System.Drawing.Point(235, 149);
-            this.textBox3.Name = "textBox3";
-            this.textBox3.Size = new System.Drawing.Size(241, 32);
-            this.textBox3.TabIndex = 7;
-            // 
-            // textBox4
-            // 
-            this.textBox4.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.textBox4.Location = new System.Drawing.Point(235, 208);
-            this.textBox4.Name = "textBox4";
-            this.textBox4.Size = new System.Drawing.Size(241, 32);
-            this.textBox4.TabIndex = 8;
-            // 
-            // textBox5
-            // 
-            this.textBox5.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
-            this.textBox5.Location = new System.Drawing.Point(235, 269);
-            this.textBox5.Name = "textBox5";
-            this.textBox5.Size = new System.Drawing.Size(241, 32);
-            this.textBox5.TabIndex = 9;
             // 
             // DashboardForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1275, 521);
+            this.ClientSize = new System.Drawing.Size(500, 672);
             this.Controls.Add(this.tabYosan);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
@@ -213,29 +273,36 @@
             this.MinimizeBox = false;
             this.Name = "DashboardForm";
             this.Text = "ダッシュボード";
+            this.tabAll.ResumeLayout(false);
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
-            this.tabAll.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.chartTotal)).EndInit();
+            this.tabPage2.ResumeLayout(false);
+            this.tabPage2.PerformLayout();
             this.tabYosan.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
 
         #endregion
-        private System.Windows.Forms.Label lblTotalExpense;
-        private System.Windows.Forms.Label lblTotalIncome;
+
+        private System.Windows.Forms.TabPage tabAll;
+        private System.Windows.Forms.DataVisualization.Charting.Chart chartTotal;
         private System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.TextBox txtTotalAssets;
+        private System.Windows.Forms.TextBox txtCashBalance;
+        private System.Windows.Forms.TextBox txtTotalDebt;
+        private System.Windows.Forms.TextBox txtTotalExpense;
+        private System.Windows.Forms.TextBox txtTotalIncome;
+        private System.Windows.Forms.Label lblTotalIncome;
         private System.Windows.Forms.Label lblCashBalance;
+        private System.Windows.Forms.Label lblTotalExpense;
         private System.Windows.Forms.Label lblTotalAssets;
         private System.Windows.Forms.Label lblTotalDebt;
-        private System.Windows.Forms.TabPage tabAll;
         private System.Windows.Forms.TabPage tabPage2;
-        private System.Windows.Forms.TabPage tabMonth;
+        private System.Windows.Forms.Panel panelYosan;
+        private System.Windows.Forms.DateTimePicker dtpYearMonthYosan;
+        private System.Windows.Forms.Label lblYearMonthYosan;
         private System.Windows.Forms.TabControl tabYosan;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.TextBox textBox5;
-        private System.Windows.Forms.TextBox textBox4;
-        private System.Windows.Forms.TextBox textBox3;
-        private System.Windows.Forms.TextBox textBox2;
     }
 }

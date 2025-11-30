@@ -29,3 +29,5 @@ D:\MoneyTrackApp\MoneyTrack\obj\x64\Debug\MoneyTrack.pdb
 D:\MoneyTrackApp\MoneyTrack\obj\x64\Debug\MoneyTrack.Forms.NewBookNameForm.resources
 D:\MoneyTrackApp\MoneyTrack\obj\x64\Debug\MoneyTrack.Forms.SettingForm.resources
 D:\MoneyTrackApp\MoneyTrack\obj\x64\Debug\MoneyTrack.Forms.InComeForm.resources
+D:\MoneyTrackApp\MoneyTrack\obj\x64\Debug\MoneyTrack.Forms.DashboardForm.resources
+D:\MoneyTrackApp\MoneyTrack\obj\x64\Debug\MoneyTrack.Forms.QuickInputForm.resources
