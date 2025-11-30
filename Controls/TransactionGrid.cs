@@ -17,8 +17,15 @@ namespace MoneyTrackApp.Controls
     {
         public event EventHandler<TransactionRowEventArgs> RowEdited;
 
-        private BookRec CurrentBook => AppData.Instance.CurrentBook;
-        private bool IsDisplayAllMonth => AppState.Instance.IsDisplayAllMonth;
+        private BookRec CurrentBook
+        {
+            get { return AppData.Instance.CurrentBook; }
+        }
+
+        private bool IsDisplayAllMonth
+        {
+            get { return AppState.Instance.IsDisplayAllMonth; }
+        }
 
         protected override void InitializeGrid()
         {
@@ -42,60 +49,50 @@ namespace MoneyTrackApp.Controls
         {
             Grid.Columns.Clear();
 
-            Grid.Columns.Add(new DataGridViewCalendarColumn
-            {
-                Name = nameof(TransactionRec.Date),
-                HeaderText = AppText.Column_Date,
-                Width = 107,
-                DefaultCellStyle = new DataGridViewCellStyle
-                {
-                    Alignment = DataGridViewContentAlignment.MiddleCenter,
-                    Format = "yyyy-MM-dd"
-                }
-            });
+            DataGridViewCalendarColumn dateCol = new DataGridViewCalendarColumn();
+            dateCol.Name = nameof(TransactionRec.Date);
+            dateCol.HeaderText = AppText.Column_Date;
+            dateCol.Width = 107;
+            dateCol.DefaultCellStyle = new DataGridViewCellStyle();
+            dateCol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dateCol.DefaultCellStyle.Format = "yyyy-MM-dd";
+            Grid.Columns.Add(dateCol);
 
-            Grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = nameof(TransactionRec.ItemName),
-                HeaderText = AppText.Column_ItemName,
-                Width = 270
-            });
+            DataGridViewTextBoxColumn itemCol = new DataGridViewTextBoxColumn();
+            itemCol.Name = nameof(TransactionRec.ItemName);
+            itemCol.HeaderText = AppText.Column_ItemName;
+            itemCol.Width = 270;
+            Grid.Columns.Add(itemCol);
 
-            var categoryList = BuildExpenseCategoryList();
-            Grid.Columns.Add(new DataGridViewComboBoxColumn
-            {
-                Name = nameof(TransactionRec.CategoryId),
-                HeaderText = AppText.Column_Category,
-                Width = 120,
-                DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton,
-                DataSource = categoryList,
-                DisplayMember = nameof(CategoryRec.Name),
-                ValueMember = nameof(CategoryRec.Id)
-            });
+            List<CategoryRec> categoryList = BuildExpenseCategoryList();
+            DataGridViewComboBoxColumn categoryCol = new DataGridViewComboBoxColumn();
+            categoryCol.Name = nameof(TransactionRec.CategoryId);
+            categoryCol.HeaderText = AppText.Column_Category;
+            categoryCol.Width = 120;
+            categoryCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
+            categoryCol.DataSource = categoryList;
+            categoryCol.DisplayMember = nameof(CategoryRec.Name);
+            categoryCol.ValueMember = nameof(CategoryRec.Id);
+            Grid.Columns.Add(categoryCol);
 
-            var colPayment = new DataGridViewComboBoxColumn
-            {
-                Name = nameof(TransactionRec.PaymentMethod),
-                HeaderText = AppText.Column_PaymentMethod,
-                Width = 109,
-                DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton
-            };
+            DataGridViewComboBoxColumn colPayment = new DataGridViewComboBoxColumn();
+            colPayment.Name = nameof(TransactionRec.PaymentMethod);
+            colPayment.HeaderText = AppText.Column_PaymentMethod;
+            colPayment.Width = 109;
+            colPayment.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
             colPayment.Items.AddRange(AppText.PaymentMethod_Cash, AppText.PaymentMethod_CreditCard);
             Grid.Columns.Add(colPayment);
 
-            Grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = nameof(TransactionRec.Amount),
-                HeaderText = AppText.Column_Amount,
-                Width = 130,
-                DefaultCellStyle = new DataGridViewCellStyle
-                {
-                    Alignment = DataGridViewContentAlignment.MiddleRight,
-                    Format = "N0"
-                }
-            });
+            DataGridViewTextBoxColumn amountCol = new DataGridViewTextBoxColumn();
+            amountCol.Name = nameof(TransactionRec.Amount);
+            amountCol.HeaderText = AppText.Column_Amount;
+            amountCol.Width = 130;
+            amountCol.DefaultCellStyle = new DataGridViewCellStyle();
+            amountCol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            amountCol.DefaultCellStyle.Format = "N0";
+            Grid.Columns.Add(amountCol);
 
-            var headerFont = new Font("MS Gothic", 9, FontStyle.Bold);
+            Font headerFont = new Font("MS Gothic", 9, FontStyle.Bold);
             foreach (DataGridViewColumn col in Grid.Columns)
             {
                 col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -110,9 +107,9 @@ namespace MoneyTrackApp.Controls
 
         private static List<CategoryRec> BuildExpenseCategoryList()
         {
-            var list = new List<CategoryRec>();
+            List<CategoryRec> list = new List<CategoryRec>();
 
-            foreach (var c in AppData.Instance.Categories.Values)
+            foreach (CategoryRec c in AppData.Instance.Categories.Values)
             {
                 if (c.Type == TransactionRec.TransactionType.Expense)
                 {
@@ -120,13 +117,17 @@ namespace MoneyTrackApp.Controls
                 }
             }
 
-            list.Sort((a, b) => a.Id.CompareTo(b.Id));
+            list.Sort(delegate (CategoryRec a, CategoryRec b)
+            {
+                return a.Id.CompareTo(b.Id);
+            });
+
             return list;
         }
 
         protected override void RegisterEvents()
         {
-            Grid.CurrentCellDirtyStateChanged += (s, e) =>
+            Grid.CurrentCellDirtyStateChanged += delegate
             {
                 if (Grid.IsCurrentCellDirty)
                 {
@@ -134,12 +135,12 @@ namespace MoneyTrackApp.Controls
                 }
             };
 
-            Grid.CellEndEdit += (s, e) =>
+            Grid.CellEndEdit += delegate
             {
                 CommitCurrentRow();
             };
 
-            Grid.CellValidating += (s, e) =>
+            Grid.CellValidating += delegate
             {
                 if (Grid.IsCurrentCellInEditMode)
                 {
@@ -147,34 +148,54 @@ namespace MoneyTrackApp.Controls
                 }
             };
 
-            Grid.KeyDown += (s, e) =>
+            Grid.KeyDown += Grid_KeyDown;
+        }
+
+        private void Grid_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Delete &&
+                Grid.CurrentRow != null &&
+                !Grid.CurrentRow.IsNewRow)
             {
-                if (e.KeyCode == Keys.Delete &&
-                    Grid.CurrentRow != null &&
-                    !Grid.CurrentRow.IsNewRow)
+                TransactionRec rec = Grid.CurrentRow.Tag as TransactionRec;
+                if (rec == null)
                 {
-                    var rec = Grid.CurrentRow.Tag as TransactionRec;
-                    if (rec == null) return;
-
-                    var result = MessageBox.Show(
-                        AppText.Message_DeleteConfirm,
-                        AppText.Message_ConfirmTitle,
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Question);
-
-                    if (result == DialogResult.Yes)
-                    {
-                        DeleteTransactionFromAppData(rec);
-                        Grid.Rows.Remove(Grid.CurrentRow);
-                    }
+                    return;
                 }
-            };
+
+                if (rec.IsFromFixedAmount)
+                {
+                    MessageBox.Show(
+                        "この取引は固定金額から自動生成されているため、ここでは削除できません。\n" +
+                        "設定画面の「固定金額」タブから変更してください。",
+                        "削除不可",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
+                }
+
+                DialogResult result = MessageBox.Show(
+                    AppText.Message_DeleteConfirm,
+                    AppText.Message_ConfirmTitle,
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (result == DialogResult.Yes)
+                {
+                    DeleteTransactionFromAppData(rec);
+                    Grid.Rows.Remove(Grid.CurrentRow);
+                }
+            }
         }
 
         public void RefreshCategoryColumn()
         {
-            var col = Grid.Columns[nameof(TransactionRec.CategoryId)] as DataGridViewComboBoxColumn;
-            if (col == null) return;
+            DataGridViewComboBoxColumn col =
+                Grid.Columns[nameof(TransactionRec.CategoryId)] as DataGridViewComboBoxColumn;
+            if (col == null)
+            {
+                return;
+            }
 
             col.DataSource = BuildExpenseCategoryList();
             col.DisplayMember = nameof(CategoryRec.Name);
@@ -184,15 +205,25 @@ namespace MoneyTrackApp.Controls
 
         public void AddNewRow()
         {
-            if (CurrentBook == null) return;
+            if (CurrentBook == null)
+            {
+                return;
+            }
 
             bool found = false;
             int defaultCategoryId = 0;
 
-            foreach (var c in AppData.Instance.Categories.Values)
+            foreach (CategoryRec c in AppData.Instance.Categories.Values)
             {
-                if (c.BookID != CurrentBook.BookID) continue;
-                if (c.Type != TransactionRec.TransactionType.Expense) continue;
+                if (c.BookID != CurrentBook.BookID)
+                {
+                    continue;
+                }
+
+                if (c.Type != TransactionRec.TransactionType.Expense)
+                {
+                    continue;
+                }
 
                 if (!found)
                 {
@@ -212,15 +243,15 @@ namespace MoneyTrackApp.Controls
                 return;
             }
 
-            ExecuteBatch(() =>
+            ExecuteBatch(delegate
             {
                 DateTime month = AppState.Instance.CurrentMonth;
                 DateTime firstDay = new DateTime(month.Year, month.Month, 1);
 
-                var rec = new TransactionRec();
+                TransactionRec rec = new TransactionRec();
                 rec.BookID = CurrentBook.BookID;
                 rec.Date = firstDay;
-                rec.ItemName = "";
+                rec.ItemName = string.Empty;
                 rec.CategoryId = defaultCategoryId;
                 rec.PaymentMethod = AppText.PaymentMethod_Cash;
                 rec.Amount = 0;
@@ -243,14 +274,17 @@ namespace MoneyTrackApp.Controls
 
         public void LoadFromAppData()
         {
-            if (CurrentBook == null) return;
+            if (CurrentBook == null)
+            {
+                return;
+            }
 
             if (Grid.IsCurrentCellInEditMode)
             {
                 Grid.EndEdit();
             }
 
-            ExecuteBatch(() =>
+            ExecuteBatch(delegate
             {
                 Grid.Rows.Clear();
 
@@ -274,16 +308,18 @@ namespace MoneyTrackApp.Controls
                                     t.Type == TransactionRec.TransactionType.Expense);
                 }
 
-                var categoryCol =
+                DataGridViewComboBoxColumn categoryCol =
                     (DataGridViewComboBoxColumn)Grid.Columns[nameof(TransactionRec.CategoryId)];
 
-                var validIds = ((IEnumerable<CategoryRec>)categoryCol.DataSource)
-                                .Select(c => c.Id)
-                                .ToHashSet();
-
-                foreach (var t in list.OrderBy(t => t.Date))
+                HashSet<int> validIds = new HashSet<int>();
+                foreach (CategoryRec c in (IEnumerable<CategoryRec>)categoryCol.DataSource)
                 {
-                    int catId = t.CategoryId ?? 0;
+                    validIds.Add(c.Id);
+                }
+
+                foreach (TransactionRec t in list.OrderBy(x => x.Date))
+                {
+                    int catId = t.CategoryId.HasValue ? t.CategoryId.Value : 0;
 
                     if (!validIds.Contains(catId))
                     {
@@ -300,16 +336,19 @@ namespace MoneyTrackApp.Controls
                         t.PaymentMethod,
                         t.Amount);
 
-                    Grid.Rows[idx].Tag = t;
+                    DataGridViewRow row = Grid.Rows[idx];
+                    row.Tag = t;
+
+                    if (t.IsFromFixedAmount)
+                    {
+                        row.ReadOnly = true;
+                        row.DefaultCellStyle.BackColor = Color.LightGray;
+                        row.DefaultCellStyle.ForeColor = Color.DarkGray;
+                    }
                 }
             });
         }
 
-        /// <summary>
-        /// フィルタ済みの取引一覧をグリッドへ表示する。
-        /// AppData や MonthRec には反映せず、表示専用の処理。
-        /// </summary>
-        /// <param name="list">表示対象の取引一覧</param>
         public void LoadFilteredList(IEnumerable<TransactionRec> list)
         {
             if (Grid.IsCurrentCellInEditMode)
@@ -317,20 +356,22 @@ namespace MoneyTrackApp.Controls
                 Grid.EndEdit();
             }
 
-            ExecuteBatch(() =>
+            ExecuteBatch(delegate
             {
                 Grid.Rows.Clear();
 
-                var categoryCol =
+                DataGridViewComboBoxColumn categoryCol =
                     (DataGridViewComboBoxColumn)Grid.Columns[nameof(TransactionRec.CategoryId)];
 
-                var validIds = ((IEnumerable<CategoryRec>)categoryCol.DataSource)
-                                .Select(c => c.Id)
-                                .ToHashSet();
-
-                foreach (var t in list.OrderBy(t => t.Date))
+                HashSet<int> validIds = new HashSet<int>();
+                foreach (CategoryRec c in (IEnumerable<CategoryRec>)categoryCol.DataSource)
                 {
-                    int catId = t.CategoryId ?? 0;
+                    validIds.Add(c.Id);
+                }
+
+                foreach (TransactionRec t in list.OrderBy(x => x.Date))
+                {
+                    int catId = t.CategoryId.HasValue ? t.CategoryId.Value : 0;
                     if (!validIds.Contains(catId))
                     {
                         catId = 0;
@@ -343,57 +384,76 @@ namespace MoneyTrackApp.Controls
                         t.PaymentMethod,
                         t.Amount);
 
-                    Grid.Rows[idx].Tag = t;
+                    DataGridViewRow row = Grid.Rows[idx];
+                    row.Tag = t;
+
+                    if (t.IsFromFixedAmount)
+                    {
+                        row.ReadOnly = true;
+                        row.DefaultCellStyle.BackColor = Color.LightGray;
+                        row.DefaultCellStyle.ForeColor = Color.DarkGray;
+                    }
                 }
             });
         }
 
-        /// <summary>
-        /// 現在編集中の内容を AppData 側へ確実に反映する。
-        /// Grid の Tag は常に MonthRec 内の実体 rec を参照する。
-        /// </summary>
         public TransactionRec CommitCurrentRow()
         {
-            if (Grid.CurrentRow == null) return null;
+            if (Grid.CurrentRow == null)
+            {
+                return null;
+            }
 
             if (Grid.IsCurrentCellInEditMode)
             {
                 Grid.EndEdit();
             }
 
-            var row = Grid.CurrentRow;
-            var rec = row.Tag as TransactionRec;
-            if (rec == null) return null;
+            DataGridViewRow row = Grid.CurrentRow;
+            TransactionRec rec = row.Tag as TransactionRec;
+            if (rec == null)
+            {
+                return null;
+            }
+
+            if (rec.IsFromFixedAmount)
+            {
+                return rec;
+            }
 
             DateTime newDate;
             if (!DateTime.TryParse(
-                    row.Cells[nameof(TransactionRec.Date)].Value?.ToString(),
+                    Convert.ToString(row.Cells[nameof(TransactionRec.Date)].Value),
                     out newDate))
             {
                 newDate = rec.Date;
             }
             rec.Date = newDate;
 
-            rec.ItemName = row.Cells[nameof(TransactionRec.ItemName)].Value?.ToString() ?? "";
+            rec.ItemName = Convert.ToString(row.Cells[nameof(TransactionRec.ItemName)].Value) ?? string.Empty;
 
-            string payment = row.Cells[nameof(TransactionRec.PaymentMethod)].Value?.ToString();
-            rec.PaymentMethod = string.IsNullOrEmpty(payment)
-                                ? AppText.PaymentMethod_Cash
-                                : payment;
+            string payment = Convert.ToString(row.Cells[nameof(TransactionRec.PaymentMethod)].Value);
+            if (string.IsNullOrEmpty(payment))
+            {
+                payment = AppText.PaymentMethod_Cash;
+            }
+            rec.PaymentMethod = payment;
 
-            var rawValue = row.Cells[nameof(TransactionRec.CategoryId)].Value;
+            object rawValue = row.Cells[nameof(TransactionRec.CategoryId)].Value;
             int catId;
             if (rawValue == null || rawValue == DBNull.Value || !int.TryParse(rawValue.ToString(), out catId))
             {
                 catId = 0;
             }
 
-            var combo = (DataGridViewComboBoxColumn)row.DataGridView
-                .Columns[nameof(TransactionRec.CategoryId)];
+            DataGridViewComboBoxColumn combo =
+                (DataGridViewComboBoxColumn)row.DataGridView.Columns[nameof(TransactionRec.CategoryId)];
 
-            var validIds = ((IEnumerable<CategoryRec>)combo.DataSource)
-                            .Select(c => c.Id)
-                            .ToHashSet();
+            HashSet<int> validIds = new HashSet<int>();
+            foreach (CategoryRec c in (IEnumerable<CategoryRec>)combo.DataSource)
+            {
+                validIds.Add(c.Id);
+            }
 
             if (!validIds.Contains(catId))
             {
@@ -403,7 +463,7 @@ namespace MoneyTrackApp.Controls
 
             decimal amount;
             if (!decimal.TryParse(
-                    row.Cells[nameof(TransactionRec.Amount)].Value?.ToString(),
+                    Convert.ToString(row.Cells[nameof(TransactionRec.Amount)].Value),
                     out amount))
             {
                 amount = 0;
@@ -422,20 +482,19 @@ namespace MoneyTrackApp.Controls
             return rec;
         }
 
-        /// <summary>
-        /// AppData(BookRec → MonthRec) に rec の内容を反映する処理。
-        /// 月移動、新規、既存の上書きすべてを正しく処理する。
-        /// </summary>
         private void SaveTransactionToAppData(TransactionRec rec)
         {
-            if (CurrentBook == null) return;
+            if (CurrentBook == null)
+            {
+                return;
+            }
 
             int newYm = rec.Date.Year * 100 + rec.Date.Month;
 
             MonthRec currentMonth = null;
             TransactionRec existing = null;
 
-            foreach (var m in CurrentBook.GetAllMonths())
+            foreach (MonthRec m in CurrentBook.GetAllMonths())
             {
                 existing = m.Transactions.FirstOrDefault(t => t.Id == rec.Id);
                 if (existing != null)
@@ -447,7 +506,7 @@ namespace MoneyTrackApp.Controls
 
             if (currentMonth == null)
             {
-                var newMonth = CurrentBook.GetOrLoadMonth(newYm);
+                MonthRec newMonth = CurrentBook.GetOrLoadMonth(newYm);
 
                 if (rec.Id == 0)
                 {
@@ -471,13 +530,12 @@ namespace MoneyTrackApp.Controls
 
                 existing.IsEdited = true;
                 existing.UpdatedAt = DateTime.Now;
-
                 return;
             }
 
             currentMonth.Transactions.Remove(existing);
 
-            var newMonth2 = CurrentBook.GetOrLoadMonth(newYm);
+            MonthRec newMonth2 = CurrentBook.GetOrLoadMonth(newYm);
             newMonth2.Transactions.Add(rec);
 
             rec.IsEdited = true;
@@ -486,12 +544,15 @@ namespace MoneyTrackApp.Controls
 
         private void DeleteTransactionFromAppData(TransactionRec rec)
         {
-            if (CurrentBook == null) return;
+            if (CurrentBook == null)
+            {
+                return;
+            }
 
             int ym = rec.Date.Year * 100 + rec.Date.Month;
-            var month = CurrentBook.GetOrLoadMonth(ym);
+            MonthRec month = CurrentBook.GetOrLoadMonth(ym);
 
-            var existing = month.Transactions.FirstOrDefault(t => t.Id == rec.Id);
+            TransactionRec existing = month.Transactions.FirstOrDefault(t => t.Id == rec.Id);
             if (existing != null)
             {
                 existing.IsDeleted = true;
@@ -518,8 +579,8 @@ namespace MoneyTrackApp.Controls
 
     public sealed class TransactionRowEventArgs : EventArgs
     {
-        public TransactionRec Data { get; }
-        public int RowIndex { get; }
+        public TransactionRec Data { get; private set; }
+        public int RowIndex { get; private set; }
 
         public TransactionRowEventArgs(TransactionRec data, int rowIndex)
         {

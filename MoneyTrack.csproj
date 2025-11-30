@@ -121,7 +121,9 @@
     </Compile>
     <Compile Include="Controls\DataGridViewCalendarCell.cs" />
     <Compile Include="Controls\DataGridViewCalendarColumn.cs" />
-    <Compile Include="Controls\FixedAmountGrid.cs" />
+    <Compile Include="Controls\FixedAmountGrid.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Controls\IncomeGrid.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -181,7 +183,7 @@
     <Compile Include="Models\BookRec.cs" />
     <Compile Include="Models\BudgetRec.cs" />
     <Compile Include="Models\CategoryRec.cs" />
-    <Compile Include="Models\FixedAmountRecc.cs" />
+    <Compile Include="Models\FixedAmountRec.cs" />
     <Compile Include="Models\MonthRec.cs" />
     <Compile Include="Models\RecurringBudgetRec.cs" />
     <Compile Include="Models\TransactionRec.cs" />

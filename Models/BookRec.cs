@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using MoneyTrack.AppResources;
 
 namespace MoneyTrack.Models
 {
     /// <summary>
     /// 1つの家計簿（ブック）を表すクラス。
-    /// 各月のデータ（MonthRec）と繰り返し予算を管理する。
+    /// 各月のデータ（MonthRec）と繰り返し予算、固定金額を管理する。
     /// </summary>
     public class BookRec
     {
@@ -32,6 +33,11 @@ namespace MoneyTrack.Models
         public List<RecurringBudgetRec> RecurringBudgets { get; private set; }
 
         /// <summary>
+        /// このブックに設定されている固定金額一覧。
+        /// </summary>
+        public List<FixedAmountRec> FixedAmounts { get; private set; }
+
+        /// <summary>
         /// コンストラクタ。
         /// </summary>
         public BookRec()
@@ -39,6 +45,7 @@ namespace MoneyTrack.Models
             this._months = new Dictionary<int, MonthRec>();
             this.Name = string.Empty;
             this.RecurringBudgets = new List<RecurringBudgetRec>();
+            this.FixedAmounts = new List<FixedAmountRec>();
         }
 
         /// <summary>
@@ -50,7 +57,8 @@ namespace MoneyTrack.Models
         /// <returns>対象年月の MonthRec インスタンス</returns>
         public MonthRec GetOrLoadMonth(int yearMonth)
         {
-            if (_months.TryGetValue(yearMonth, out var rec))
+            MonthRec rec;
+            if (_months.TryGetValue(yearMonth, out rec))
             {
                 ApplyRecurringBudgetsToMonth(rec);
                 return rec;
@@ -97,9 +105,9 @@ namespace MoneyTrack.Models
         /// <returns>新しい一時トランザクションID（負の値）</returns>
         public int GenerateNewTemporaryTransactionID()
         {
-            var allTransactions = GetAllTransactions();
+            IEnumerable<TransactionRec> allTransactions = GetAllTransactions();
 
-            var negativeIds = allTransactions
+            List<int> negativeIds = allTransactions
                 .Select(t => t.Id)
                 .Where(id => id < 0)
                 .ToList();
@@ -135,7 +143,7 @@ namespace MoneyTrack.Models
         /// <returns>ロードされた MonthRec。存在しなければ null。</returns>
         private MonthRec LoadMonthFromDatabase(int yearMonth)
         {
-            var month = new MonthRec(yearMonth);
+            MonthRec month = new MonthRec(yearMonth);
             return month;
         }
 
@@ -147,11 +155,13 @@ namespace MoneyTrack.Models
         /// <returns>該当する TransactionRec。存在しない場合は null。</returns>
         public TransactionRec GetTransactionById(int id)
         {
-            foreach (var month in _months.Values)
+            foreach (MonthRec month in _months.Values)
             {
-                var rec = month.Transactions.Find(t => t.Id == id);
+                TransactionRec rec = month.Transactions.Find(t => t.Id == id);
                 if (rec != null)
+                {
                     return rec;
+                }
             }
             return null;
         }
@@ -164,11 +174,13 @@ namespace MoneyTrack.Models
         /// <returns>true: 削除成功 / false: 該当データなし</returns>
         public bool DeleteTransactionById(int transactionId)
         {
-            foreach (var month in _months.Values)
+            foreach (MonthRec month in _months.Values)
             {
                 int removed = month.Transactions.RemoveAll(t => t.Id == transactionId);
                 if (removed > 0)
+                {
                     return true;
+                }
             }
 
             return false;
@@ -181,42 +193,46 @@ namespace MoneyTrack.Models
         /// <param name="month">対象月の MonthRec</param>
         public void ApplyRecurringBudgetsToMonth(MonthRec month)
         {
-            if (month == null) return;
+            if (month == null)
+            {
+                return;
+            }
 
             int ym = month.YearMonth;
 
-            foreach (var r in RecurringBudgets)
+            foreach (RecurringBudgetRec r in RecurringBudgets)
             {
-                // 対象月に含まれるか判定
-                if (r.StartYearMonth > ym) continue;
-                if (r.EndYearMonth.HasValue && r.EndYearMonth.Value < ym) continue;
+                if (r.StartYearMonth > ym)
+                {
+                    continue;
+                }
 
-                // すでに単月予算があるカテゴリは優先（繰り返し予算は適用しない）
+                if (r.EndYearMonth.HasValue && r.EndYearMonth.Value < ym)
+                {
+                    continue;
+                }
+
                 bool hasDirectBudget =
                     month.Budgets.Exists(b => !b.IsRecurring && b.CategoryId == r.CategoryId);
 
                 if (hasDirectBudget)
                 {
-                    // 単月予算優先のため、このカテゴリの繰返予算行は削除しておく
                     month.Budgets.RemoveAll(b => b.IsRecurring && b.CategoryId == r.CategoryId);
                     continue;
                 }
 
-                // 既存の繰返予算行は一旦削除してから再生成
                 month.Budgets.RemoveAll(b => b.IsRecurring && b.CategoryId == r.CategoryId);
 
-                var budget = new BudgetRec
-                {
-                    YearMonth = ym,
-                    BookID = this.BookID,
-                    CategoryId = r.CategoryId,
-                    LimitAmount = r.LimitAmount,
-                    UsedAmount = 0,
-                    CreatedAt = DateTime.Now,
-                    UpdatedAt = DateTime.Now,
-                    IsRecurring = true,
-                    RecurringId = r.Id
-                };
+                BudgetRec budget = new BudgetRec();
+                budget.YearMonth = ym;
+                budget.BookID = this.BookID;
+                budget.CategoryId = r.CategoryId;
+                budget.LimitAmount = r.LimitAmount;
+                budget.UsedAmount = 0;
+                budget.CreatedAt = DateTime.Now;
+                budget.UpdatedAt = DateTime.Now;
+                budget.IsRecurring = true;
+                budget.RecurringId = r.Id;
 
                 month.Budgets.Add(budget);
             }
@@ -228,7 +244,7 @@ namespace MoneyTrack.Models
         /// </summary>
         public void ApplyRecurringBudgetsToAllMonths()
         {
-            foreach (var m in _months.Values)
+            foreach (MonthRec m in _months.Values)
             {
                 ApplyRecurringBudgetsToMonth(m);
             }
@@ -240,7 +256,7 @@ namespace MoneyTrack.Models
         /// </summary>
         public void ClearAllNonRecurringBudgets()
         {
-            foreach (var m in _months.Values)
+            foreach (MonthRec m in _months.Values)
             {
                 m.Budgets.RemoveAll(b => !b.IsRecurring);
             }
@@ -254,39 +270,44 @@ namespace MoneyTrack.Models
         /// <param name="defs">単月予算定義一覧</param>
         public void ApplyNonRecurringBudgetDefinitions(List<RecurringBudgetRec> defs)
         {
-            if (defs == null) return;
+            if (defs == null)
+            {
+                return;
+            }
 
-            foreach (var def in defs)
+            foreach (RecurringBudgetRec def in defs)
             {
                 int startYm = def.StartYearMonth;
                 int endYm = def.EndYearMonth ?? def.StartYearMonth;
 
-                if (startYm <= 0 || endYm <= 0) continue;
-                if (endYm < startYm) endYm = startYm;
+                if (startYm <= 0 || endYm <= 0)
+                {
+                    continue;
+                }
+
+                if (endYm < startYm)
+                {
+                    endYm = startYm;
+                }
 
                 int currentYm = startYm;
                 while (currentYm <= endYm)
                 {
                     MonthRec month = GetOrLoadMonth(currentYm);
 
-                    // 同じカテゴリの既存単月予算を削除
                     month.Budgets.RemoveAll(b => !b.IsRecurring && b.CategoryId == def.CategoryId);
-
-                    // 同じカテゴリの繰返予算由来の行があれば削除（単月優先）
                     month.Budgets.RemoveAll(b => b.IsRecurring && b.CategoryId == def.CategoryId);
 
-                    var budget = new BudgetRec
-                    {
-                        YearMonth = currentYm,
-                        BookID = this.BookID,
-                        CategoryId = def.CategoryId,
-                        LimitAmount = def.LimitAmount,
-                        UsedAmount = 0,
-                        CreatedAt = DateTime.Now,
-                        UpdatedAt = DateTime.Now,
-                        IsRecurring = false,
-                        RecurringId = null
-                    };
+                    BudgetRec budget = new BudgetRec();
+                    budget.YearMonth = currentYm;
+                    budget.BookID = this.BookID;
+                    budget.CategoryId = def.CategoryId;
+                    budget.LimitAmount = def.LimitAmount;
+                    budget.UsedAmount = 0;
+                    budget.CreatedAt = DateTime.Now;
+                    budget.UpdatedAt = DateTime.Now;
+                    budget.IsRecurring = false;
+                    budget.RecurringId = null;
 
                     month.Budgets.Add(budget);
 
@@ -325,15 +346,212 @@ namespace MoneyTrack.Models
         /// </summary>
         public IEnumerable<TransactionRec> GetAllIncomes()
         {
-            foreach (var month in _months.Values)
+            foreach (MonthRec month in _months.Values)
             {
-                foreach (var t in month.Transactions)
+                foreach (TransactionRec t in month.Transactions)
                 {
                     if (!t.IsDeleted &&
                         t.Type == TransactionRec.TransactionType.Income)
                     {
                         yield return t;
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 固定金額定義の変更をもとに、対応する取引を
+        /// 「全削除してから全て再生成」する。
+        /// oldDefs が前回の定義、newDefs が今回の定義。
+        /// </summary>
+        public void RebuildFixedAmountTransactions(
+            List<FixedAmountRec> oldDefs,
+            List<FixedAmountRec> newDefs)
+        {
+            DateTime now = DateTime.Now;
+
+            if (oldDefs != null)
+            {
+                foreach (FixedAmountRec def in oldDefs)
+                {
+                    int startYm = def.StartYearMonth;
+                    int endYm = def.EndYearMonth ?? def.StartYearMonth;
+
+                    if (startYm <= 0 || endYm <= 0)
+                    {
+                        continue;
+                    }
+
+                    int ym = startYm;
+                    while (ym <= endYm)
+                    {
+                        int year = ym / 100;
+                        int month = ym % 100;
+                        int day = def.DayOfMonth;
+
+                        if (day >= 1 && day <= DateTime.DaysInMonth(year, month))
+                        {
+                            DateTime date = new DateTime(year, month, day);
+
+                            MonthRec m;
+                            if (_months.TryGetValue(ym, out m))
+                            {
+                                for (int i = m.Transactions.Count - 1; i >= 0; i--)
+                                {
+                                    TransactionRec t = m.Transactions[i];
+
+                                    if (t.IsDeleted)
+                                    {
+                                        continue;
+                                    }
+
+                                    if (t.Date.Date == date.Date &&
+                                        t.ItemName == def.ItemName &&
+                                        t.CategoryId == def.CategoryId &&
+                                        t.Amount == def.Amount &&
+                                        (t.PaymentMethod ?? string.Empty) == (def.PaymentMethod ?? string.Empty))
+                                    {
+                                        t.IsDeleted = true;
+                                        t.IsEdited = true;
+                                        t.IsFromFixedAmount = false;
+                                        t.UpdatedAt = now;
+                                    }
+                                }
+                            }
+                        }
+
+                        ym = AddMonth(ym, 1);
+                    }
+                }
+            }
+
+            if (newDefs != null)
+            {
+                foreach (FixedAmountRec def in newDefs)
+                {
+                    int startYm = def.StartYearMonth;
+                    int endYm = def.EndYearMonth ?? def.StartYearMonth;
+
+                    if (startYm <= 0 || endYm <= 0)
+                    {
+                        continue;
+                    }
+
+                    int ym = startYm;
+                    while (ym <= endYm)
+                    {
+                        int year = ym / 100;
+                        int month = ym % 100;
+                        int day = def.DayOfMonth;
+
+                        if (day >= 1 && day <= DateTime.DaysInMonth(year, month))
+                        {
+                            DateTime date = new DateTime(year, month, day);
+
+                            MonthRec m = GetOrLoadMonth(ym);
+
+                            TransactionRec rec = new TransactionRec();
+                            rec.Id = GenerateNewTemporaryTransactionID();
+                            rec.BookID = this.BookID;
+                            rec.Date = date;
+                            rec.ItemName = def.ItemName;
+                            rec.CategoryId = def.CategoryId;
+                            rec.Amount = def.Amount;
+
+                            string payment = def.PaymentMethod;
+                            if (string.IsNullOrEmpty(payment))
+                            {
+                                payment = AppText.PaymentMethod_Cash;
+                            }
+
+                            TransactionRec.TransactionType tType = TransactionRec.TransactionType.Expense;
+
+                            foreach (CategoryRec c in AppData.Instance.Categories.Values)
+                            {
+                                if (c.Id == def.CategoryId)
+                                {
+                                    if (c.Type == TransactionRec.TransactionType.Income)
+                                    {
+                                        tType = TransactionRec.TransactionType.Income;
+                                        payment = AppText.PaymentMethod_Cash;
+                                    }
+                                    else
+                                    {
+                                        tType = TransactionRec.TransactionType.Expense;
+                                    }
+                                    break;
+                                }
+                            }
+
+                            rec.PaymentMethod = payment;
+                            rec.Type = tType;
+                            rec.CreatedAt = now;
+                            rec.UpdatedAt = now;
+                            rec.IsDeleted = false;
+                            rec.IsEdited = true;
+                            rec.IsFromFixedAmount = true;
+
+                            m.Transactions.Add(rec);
+                        }
+
+                        ym = AddMonth(ym, 1);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 現在の FixedAmounts の内容から、該当する取引に
+        /// IsFromFixedAmount フラグを付与する。
+        /// DBロード直後に呼び出すことを想定。
+        /// </summary>
+        public void MarkFixedAmountTransactionsFromDefinitions()
+        {
+            foreach (FixedAmountRec def in FixedAmounts)
+            {
+                int startYm = def.StartYearMonth;
+                int endYm = def.EndYearMonth ?? def.StartYearMonth;
+
+                if (startYm <= 0 || endYm <= 0)
+                {
+                    continue;
+                }
+
+                int ym = startYm;
+                while (ym <= endYm)
+                {
+                    int year = ym / 100;
+                    int month = ym % 100;
+                    int day = def.DayOfMonth;
+
+                    if (day >= 1 && day <= DateTime.DaysInMonth(year, month))
+                    {
+                        DateTime date = new DateTime(year, month, day);
+
+                        MonthRec m;
+                        if (_months.TryGetValue(ym, out m))
+                        {
+                            for (int i = 0; i < m.Transactions.Count; i++)
+                            {
+                                TransactionRec t = m.Transactions[i];
+
+                                if (t.IsDeleted)
+                                {
+                                    continue;
+                                }
+
+                                if (t.Date.Date == date.Date &&
+                                    t.ItemName == def.ItemName &&
+                                    t.CategoryId == def.CategoryId &&
+                                    t.Amount == def.Amount)
+                                {
+                                    t.IsFromFixedAmount = true;
+                                }
+                            }
+                        }
+                    }
+
+                    ym = AddMonth(ym, 1);
                 }
             }
         }

@@ -69,14 +69,22 @@ namespace MoneyTrack.Models
         public DateTime UpdatedAt { get; set; }
 
         /// <summary>
-        /// 編集されたレコードか
+        /// 編集されたレコードか。
+        /// DB保存時の更新判定に使用する。
         /// </summary>
         public bool IsEdited { get; set; } = false;
 
         /// <summary>
-        /// 削除したレコードか
+        /// 削除したレコードか。
+        /// DB保存時に物理削除するためのフラグ。
         /// </summary>
         public bool IsDeleted { get; set; } = false;
+
+        /// <summary>
+        /// 固定金額から自動生成された取引かどうか。
+        /// DBには保存せず、画面上の編集可否判定にのみ使用する。
+        /// </summary>
+        public bool IsFromFixedAmount { get; set; } = false;
 
         /// <summary>
         /// デフォルトコンストラクタ。

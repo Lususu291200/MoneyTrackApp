@@ -359,6 +359,16 @@ namespace MoneyTrackApp.Controls
                         t.Amount);
 
                     Grid.Rows[rowIndex].Tag = t;
+
+                    DataGridViewRow row = Grid.Rows[rowIndex];
+                    row.Tag = t;
+
+                    if (t.IsFromFixedAmount)
+                    {
+                        row.ReadOnly = true;
+                        row.DefaultCellStyle.BackColor = Color.LightGray;
+                        row.DefaultCellStyle.ForeColor = Color.DarkGray;
+                    }
                 }
             });
         }
@@ -481,6 +491,17 @@ namespace MoneyTrackApp.Controls
             BookRec book = CurrentBook;
             if (book == null)
             {
+                return;
+            }
+
+            if (rec.IsFromFixedAmount)
+            {
+                MessageBox.Show(
+                    "この収入は固定金額から自動生成されているため、ここでは削除できません。\n" +
+                    "設定画面の「固定金額」タブから変更してください。",
+                    "削除不可",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
                 return;
             }
 
