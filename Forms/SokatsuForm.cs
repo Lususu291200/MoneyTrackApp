@@ -31,7 +31,7 @@ namespace MoneyTrack.Forms
         public SokatsuForm()
         {
             InitializeComponent();
-            dtpThisMonth.Value = DateTime.Today;
+            dtpThisMonth.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
             InitializeTransactionGrid();
             RegisterEvents();
             RefreshAll(true);
@@ -71,9 +71,6 @@ namespace MoneyTrack.Forms
             };
 
             TransactionGrid.RowEdited += OnTransactionRowEdited;
-
-            // 今月支払ボタンクリック
-            btnPayThisMonth.Click += BtnPayThisMonth_Click;
         }
 
         /// <summary>
@@ -164,6 +161,9 @@ namespace MoneyTrack.Forms
                     break;
                 case "btnClose":
                     this.Close();
+                    break;
+                case "btnPayThisMonth":
+                    PayThisMonth();
                     break;
             }
         }
@@ -260,7 +260,7 @@ namespace MoneyTrack.Forms
 
                     // 表示中の年月を今日に合わせる
                     AppState.Instance.CurrentMonth = today;
-                    dtpThisMonth.Value = today;
+                    dtpThisMonth.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
                     // カテゴリ再読込とグリッド更新
                     RefreshAll(true);
@@ -271,7 +271,7 @@ namespace MoneyTrack.Forms
         /// <summary>
         /// 今月のクレジットカード支払分をすべて現金に変更し、保存する。
         /// </summary>
-        private void BtnPayThisMonth_Click(object sender, EventArgs e)
+        private void PayThisMonth()
         {
             if (AppState.Instance.IsDisplayAllMonth)
             {
@@ -353,15 +353,8 @@ namespace MoneyTrack.Forms
 
             if (!showAll)
             {
-                if (last != null)
-                {
-                    dtpThisMonth.Value = last.Date;
-                    AppState.Instance.CurrentMonth = last.Date;
-                }
-                else
-                {
-                    AppState.Instance.CurrentMonth = dtpThisMonth.Value;
-                }
+                AppState.Instance.CurrentMonth = DateTime.Today;
+                dtpThisMonth.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
             }
 
             LoadGridFromAppData();

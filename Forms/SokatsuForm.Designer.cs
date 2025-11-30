@@ -468,6 +468,7 @@
             this.btnPayThisMonth.TabIndex = 5;
             this.btnPayThisMonth.Text = "支払";
             this.btnPayThisMonth.UseVisualStyleBackColor = true;
+            this.btnPayThisMonth.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // lblExpense
             // 
@@ -712,7 +713,7 @@
             this.btnClose});
             this.toolStripTool.Location = new System.Drawing.Point(3, 24);
             this.toolStripTool.Name = "toolStripTool";
-            this.toolStripTool.Size = new System.Drawing.Size(476, 44);
+            this.toolStripTool.Size = new System.Drawing.Size(445, 44);
             this.toolStripTool.TabIndex = 8;
             this.toolStripTool.Text = "toolStrip2";
             // 
