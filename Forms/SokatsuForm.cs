@@ -162,6 +162,9 @@ namespace MoneyTrack.Forms
                 case "btnDeleteTransaction":
                     DeleteTransaction();
                     break;
+                case "btnClose":
+                    this.Close();
+                    break;
             }
         }
 
@@ -380,6 +383,77 @@ namespace MoneyTrack.Forms
             {
                 // 削除されたら集計を更新
                 UpdateMonthlySummary();
+            }
+        }
+
+        /// <summary>
+        /// SokatsuForm を閉じる前の確認処理。
+        /// 変更があれば保存確認をする。実際の Close はここで行わない。
+        /// </summary>
+        private bool CloseSokatsuForm()
+        {
+            bool hasChange = false;
+
+            var book = AppData.Instance.CurrentBook;
+            if (book != null)
+            {
+                foreach (var m in book.GetAllMonths())
+                {
+                    foreach (var t in m.Transactions)
+                    {
+                        if (t.IsEdited || t.IsDeleted)
+                        {
+                            hasChange = true;
+                            break;
+                        }
+                    }
+                    if (hasChange) break;
+                }
+            }
+
+            // Không có thay đổi → cho phép đóng
+            if (!hasChange)
+            {
+                return true;
+            }
+
+            // Có thay đổi → hỏi lưu
+            var result = MessageBox.Show(
+                "変更があります。保存しますか？",
+                "確認",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Cancel)
+            {
+                return false; // hủy đóng
+            }
+
+            if (result == DialogResult.Yes)
+            {
+                try
+                {
+                    Save(); // gọi Save y như nút Save
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("保存中にエラーが発生しました。\n" + ex.Message,
+                        "エラー",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return false;
+                }
+            }
+
+            // Yes hoặc No đều cho phép đóng
+            return true;
+        }
+
+        private void SokatsuForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!CloseSokatsuForm())
+            {
+                e.Cancel = true;
             }
         }
 

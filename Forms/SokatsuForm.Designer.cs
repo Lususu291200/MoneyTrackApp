@@ -38,6 +38,7 @@
             this.lblPayMethod = new System.Windows.Forms.Label();
             this.chkPayCredit = new System.Windows.Forms.CheckBox();
             this.chkPayCash = new System.Windows.Forms.CheckBox();
+            this.ccbCategories = new CheckedComboBox();
             this.btnFind = new System.Windows.Forms.Button();
             this.dtpEndDay = new System.Windows.Forms.DateTimePicker();
             this.lblEndDay = new System.Windows.Forms.Label();
@@ -81,7 +82,10 @@
             this.MnuDeleteExpense = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuEditExpense = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuTools = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuAddIncome = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuStatistics = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuItemHelp = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuManual = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripTool = new System.Windows.Forms.ToolStrip();
             this.btnSave = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
@@ -94,10 +98,6 @@
             this.btnSetting = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.btnClose = new System.Windows.Forms.ToolStripButton();
-            this.mnuAddIncome = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuStatistics = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuManual = new System.Windows.Forms.ToolStripMenuItem();
-            this.ccbCategories = new CheckedComboBox();
             this.toolStripContainer1.ContentPanel.SuspendLayout();
             this.toolStripContainer1.TopToolStripPanel.SuspendLayout();
             this.toolStripContainer1.SuspendLayout();
@@ -236,6 +236,16 @@
             this.chkPayCash.TabIndex = 59;
             this.chkPayCash.Text = "現金";
             this.chkPayCash.UseVisualStyleBackColor = true;
+            // 
+            // ccbCategories
+            // 
+            this.ccbCategories.DropDownHeight = 1;
+            this.ccbCategories.FormattingEnabled = true;
+            this.ccbCategories.IntegralHeight = false;
+            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
+            this.ccbCategories.Name = "ccbCategories";
+            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
+            this.ccbCategories.TabIndex = 58;
             // 
             // btnFind
             // 
@@ -656,6 +666,18 @@
             this.MnuTools.Size = new System.Drawing.Size(84, 20);
             this.MnuTools.Text = "ツール（T）";
             // 
+            // mnuAddIncome
+            // 
+            this.mnuAddIncome.Name = "mnuAddIncome";
+            this.mnuAddIncome.Size = new System.Drawing.Size(155, 22);
+            this.mnuAddIncome.Text = "収入入力（I）";
+            // 
+            // mnuStatistics
+            // 
+            this.mnuStatistics.Name = "mnuStatistics";
+            this.mnuStatistics.Size = new System.Drawing.Size(155, 22);
+            this.mnuStatistics.Text = "統計";
+            // 
             // MnuItemHelp
             // 
             this.MnuItemHelp.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -663,6 +685,12 @@
             this.MnuItemHelp.Name = "MnuItemHelp";
             this.MnuItemHelp.Size = new System.Drawing.Size(86, 20);
             this.MnuItemHelp.Text = "ヘルプ（H）";
+            // 
+            // mnuManual
+            // 
+            this.mnuManual.Name = "mnuManual";
+            this.mnuManual.Size = new System.Drawing.Size(161, 22);
+            this.mnuManual.Text = "マニュアル（M）";
             // 
             // toolStripTool
             // 
@@ -787,34 +815,7 @@
             this.btnClose.Size = new System.Drawing.Size(43, 41);
             this.btnClose.Text = "閉じる";
             this.btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            // 
-            // mnuAddIncome
-            // 
-            this.mnuAddIncome.Name = "mnuAddIncome";
-            this.mnuAddIncome.Size = new System.Drawing.Size(155, 22);
-            this.mnuAddIncome.Text = "収入入力（I）";
-            // 
-            // mnuStatistics
-            // 
-            this.mnuStatistics.Name = "mnuStatistics";
-            this.mnuStatistics.Size = new System.Drawing.Size(155, 22);
-            this.mnuStatistics.Text = "統計";
-            // 
-            // mnuManual
-            // 
-            this.mnuManual.Name = "mnuManual";
-            this.mnuManual.Size = new System.Drawing.Size(161, 22);
-            this.mnuManual.Text = "マニュアル（M）";
-            // 
-            // ccbCategories
-            // 
-            this.ccbCategories.DropDownHeight = 1;
-            this.ccbCategories.FormattingEnabled = true;
-            this.ccbCategories.IntegralHeight = false;
-            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
-            this.ccbCategories.Name = "ccbCategories";
-            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
-            this.ccbCategories.TabIndex = 58;
+            this.btnClose.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // SokatsuForm
             // 
@@ -830,6 +831,7 @@
             this.MinimizeBox = false;
             this.Name = "SokatsuForm";
             this.Text = "MoneyTrack";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.SokatsuForm_FormClosing);
             this.toolStripContainer1.ContentPanel.ResumeLayout(false);
             this.toolStripContainer1.ContentPanel.PerformLayout();
             this.toolStripContainer1.TopToolStripPanel.ResumeLayout(false);
