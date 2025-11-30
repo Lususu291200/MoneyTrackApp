@@ -113,19 +113,85 @@ namespace MoneyTrack.Data
             }
         }
 
-        public void DeleteBook(int id)
+        public void DeleteBook(int bookId)
         {
             using (var conn = new SqliteConnection(ConnectionString))
             {
                 conn.Open();
 
-                const string sql = @"DELETE FROM Books WHERE Id = @Id;";
-
-                using (var cmd = new SqliteCommand(sql, conn))
+                using (var tran = conn.BeginTransaction())
                 {
-                    cmd.Parameters.AddWithValue("@Id", id);
-                    cmd.ExecuteNonQuery();
+                    try
+                    {
+                        // 1. Transactions
+                        using (var cmd = conn.CreateCommand())
+                        {
+                            cmd.Transaction = tran;
+                            cmd.CommandText = @"DELETE FROM Transactions WHERE BookID = @BookID;";
+                            cmd.Parameters.AddWithValue("@BookID", bookId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        // 2. Budgets
+                        using (var cmd = conn.CreateCommand())
+                        {
+                            cmd.Transaction = tran;
+                            cmd.CommandText = @"DELETE FROM Budgets WHERE BookID = @BookID;";
+                            cmd.Parameters.AddWithValue("@BookID", bookId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        // 3. RecurringBudgets
+                        using (var cmd = conn.CreateCommand())
+                        {
+                            cmd.Transaction = tran;
+                            cmd.CommandText = @"DELETE FROM RecurringBudgets WHERE BookID = @BookID;";
+                            cmd.Parameters.AddWithValue("@BookID", bookId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        // 4. FixedAmounts
+                        using (var cmd = conn.CreateCommand())
+                        {
+                            cmd.Transaction = tran;
+                            cmd.CommandText = @"DELETE FROM FixedAmounts WHERE BookID = @BookID;";
+                            cmd.Parameters.AddWithValue("@BookID", bookId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        // 5. Categories ← PHẢI XÓA SAU CÙNG TRONG BẢNG CON
+                        using (var cmd = conn.CreateCommand())
+                        {
+                            cmd.Transaction = tran;
+                            cmd.CommandText = @"DELETE FROM Categories WHERE BookID = @BookID;";
+                            cmd.Parameters.AddWithValue("@BookID", bookId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        // 6. Cuối cùng mới xóa Book
+                        using (var cmd = conn.CreateCommand())
+                        {
+                            cmd.Transaction = tran;
+                            cmd.CommandText = @"DELETE FROM Books WHERE Id = @Id;";
+                            cmd.Parameters.AddWithValue("@Id", bookId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        tran.Commit();
+                    }
+                    catch
+                    {
+                        tran.Rollback();
+                        throw;
+                    }
                 }
+            }
+
+            // Xóa trong AppData
+            AppData.Instance.Books.RemoveAll(b => b.BookID == bookId);
+            if (AppData.Instance.CurrentBook?.BookID == bookId)
+            {
+                AppData.Instance.CurrentBook = null;
             }
         }
     }
