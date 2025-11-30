@@ -71,6 +71,7 @@ namespace MoneyTrackApp.Controls
             typeCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
             typeCol.ValueMember = "Value";
             typeCol.DisplayMember = "Text";
+            typeCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
             typeCol.DataSource = new[]
             {
                 new { Value = (int)TransactionRec.TransactionType.Expense, Text = "支出" },

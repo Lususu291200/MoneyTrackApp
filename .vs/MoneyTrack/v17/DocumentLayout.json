@@ -3,7 +3,27 @@
   "WorkspaceRootPath": "D:\\MoneyTrackApp\\MoneyTrack\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\forms\\incomeform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\controls\\yosangrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\yosangrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\controls\\fixedamountgrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\fixedamountgrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\controls\\categorygrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\categorygrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|d:\\moneytrackapp\\moneytrack\\forms\\incomeform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:forms\\incomeform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
@@ -19,32 +39,12 @@
       "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\transactiongrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|d:\\moneytrackapp\\moneytrack\\controls\\basegridcontrol.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\controls\\basegridcontrol.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\basegridcontrol.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|d:\\moneytrackapp\\moneytrack\\controls\\fixedamountgrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\fixedamountgrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\controls\\yosangrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\yosangrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\controls\\categorygrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:controls\\categorygrid.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|d:\\moneytrackapp\\moneytrack\\forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\models\\appstate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:models\\appstate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|solutionrelative:forms\\sokatsuform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
       "AbsoluteMoniker": "D:0:0:{7B9E6070-57EB-45BD-927D-309631A50D22}|MoneyTrack.csproj|D:\\MoneyTrackApp\\MoneyTrack\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -150,11 +150,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 30,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 8,
               "Title": "TransactionGrid.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\TransactionGrid.cs",
               "RelativeDocumentMoniker": "Controls\\TransactionGrid.cs",
@@ -163,18 +163,17 @@
               "ViewState": "AQIAAEMAAAAAAAAAAAAiwFcAAAAWAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-30T03:42:19.709Z",
-              "IsPinned": true,
-              "EditorCaption": ""
+              "IsPinned": true
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 1,
               "Title": "SokatsuForm.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Forms\\SokatsuForm.cs",
               "RelativeDocumentMoniker": "Forms\\SokatsuForm.cs",
               "ToolTip": "D:\\MoneyTrackApp\\MoneyTrack\\Forms\\SokatsuForm.cs",
               "RelativeToolTip": "Forms\\SokatsuForm.cs",
-              "ViewState": "AQIAABAAAAAAAAAAAAAvwBgAAAAWAAAA",
+              "ViewState": "AQIAAIsAAAAAAAAAAAAcwJEAAAAhAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-30T04:02:45.842Z",
               "IsPinned": true,
@@ -182,7 +181,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 9,
               "Title": "BaseGridControl.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\BaseGridControl.cs",
               "RelativeDocumentMoniker": "Controls\\BaseGridControl.cs",
@@ -190,32 +189,32 @@
               "RelativeToolTip": "Controls\\BaseGridControl.cs",
               "ViewState": "AQIAAJQAAAAAAAAAAAAAAJ0AAAAJAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-30T13:06:39.591Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-30T13:06:39.591Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 3,
               "Title": "FixedAmountGrid.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\FixedAmountGrid.cs",
               "RelativeDocumentMoniker": "Controls\\FixedAmountGrid.cs",
               "ToolTip": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\FixedAmountGrid.cs",
               "RelativeToolTip": "Controls\\FixedAmountGrid.cs",
-              "ViewState": "AQIAADgAAAAAAAAAAAAawEYAAAAAAAAA",
+              "ViewState": "AQIAAEYAAAAAAAAAAAAlwE0AAAAoAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-30T13:04:27.314Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 0,
               "Title": "SokatsuForm.cs [Design]",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Forms\\SokatsuForm.cs",
               "RelativeDocumentMoniker": "Forms\\SokatsuForm.cs",
               "ToolTip": "D:\\MoneyTrackApp\\MoneyTrack\\Forms\\SokatsuForm.cs [Design]",
               "RelativeToolTip": "Forms\\SokatsuForm.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-30T10:51:48.085Z"
+              "WhenOpened": "2025-11-30T10:51:48.085Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -226,8 +225,7 @@
               "ToolTip": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\TransactionGrid.cs [Design]",
               "RelativeToolTip": "Controls\\TransactionGrid.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-30T10:34:40.065Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2025-11-30T10:34:40.065Z"
             },
             {
               "$type": "Document",
@@ -251,7 +249,8 @@
               "RelativeToolTip": "Forms\\SokatsuForm.Designer.cs",
               "ViewState": "AQIAAGYDAAAAAAAAAAAAwG8DAAAuAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-30T09:48:38.881Z"
+              "WhenOpened": "2025-11-30T09:48:38.881Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -290,13 +289,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 2,
               "Title": "YosanGrid.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\YosanGrid.cs",
               "RelativeDocumentMoniker": "Controls\\YosanGrid.cs",
               "ToolTip": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\YosanGrid.cs",
               "RelativeToolTip": "Controls\\YosanGrid.cs",
-              "ViewState": "AQIAAGoAAAAAAAAAAAAQwH8AAAAyAAAA",
+              "ViewState": "AQIAAEkAAAAAAAAAAAAQwE4AAAAAAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-30T06:31:04.04Z",
               "EditorCaption": ""
@@ -315,15 +314,14 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 7,
               "Title": "IncomeGrid.cs [Design]",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\IncomeGrid.cs",
               "RelativeDocumentMoniker": "Controls\\IncomeGrid.cs",
               "ToolTip": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\IncomeGrid.cs [Design]",
               "RelativeToolTip": "Controls\\IncomeGrid.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-30T06:30:50.926Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2025-11-30T06:30:50.926Z"
             },
             {
               "$type": "Document",
@@ -399,7 +397,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 6,
               "Title": "IncomeGrid.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\IncomeGrid.cs",
               "RelativeDocumentMoniker": "Controls\\IncomeGrid.cs",
@@ -407,8 +405,7 @@
               "RelativeToolTip": "Controls\\IncomeGrid.cs",
               "ViewState": "AQIAAOgBAAAAAAAAAAAqwBsCAAAJAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-30T03:43:02.82Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-11-30T03:43:02.82Z"
             },
             {
               "$type": "Document",
@@ -519,7 +516,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 5,
               "Title": "IncomeForm.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Forms\\IncomeForm.cs",
               "RelativeDocumentMoniker": "Forms\\IncomeForm.cs",
@@ -532,7 +529,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "AppState.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Models\\AppState.cs",
               "RelativeDocumentMoniker": "Models\\AppState.cs",
@@ -544,13 +541,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 4,
               "Title": "CategoryGrid.cs",
               "DocumentMoniker": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\CategoryGrid.cs",
               "RelativeDocumentMoniker": "Controls\\CategoryGrid.cs",
               "ToolTip": "D:\\MoneyTrackApp\\MoneyTrack\\Controls\\CategoryGrid.cs",
               "RelativeToolTip": "Controls\\CategoryGrid.cs",
-              "ViewState": "AQIAAEMAAAAAAAAAAAAAADoAAAAAAAAA",
+              "ViewState": "AQIAADoAAAAAAAAAAAAtwEkAAABMAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-24T06:35:25.149Z",
               "EditorCaption": ""

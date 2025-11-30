@@ -38,7 +38,6 @@
             this.lblPayMethod = new System.Windows.Forms.Label();
             this.chkPayCredit = new System.Windows.Forms.CheckBox();
             this.chkPayCash = new System.Windows.Forms.CheckBox();
-            this.ccbCategories = new CheckedComboBox();
             this.btnFind = new System.Windows.Forms.Button();
             this.dtpEndDay = new System.Windows.Forms.DateTimePicker();
             this.lblEndDay = new System.Windows.Forms.Label();
@@ -72,7 +71,6 @@
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
             this.MnuFile = new System.Windows.Forms.ToolStripMenuItem();
-            this.MnuCreateBook = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuSave = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuClose = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuDisplay = new System.Windows.Forms.ToolStripMenuItem();
@@ -80,12 +78,10 @@
             this.MnuEdit = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuAddExpense = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuDeleteExpense = new System.Windows.Forms.ToolStripMenuItem();
-            this.MnuEditExpense = new System.Windows.Forms.ToolStripMenuItem();
+            this.MnuQuickAdd = new System.Windows.Forms.ToolStripMenuItem();
             this.MnuTools = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuAddIncome = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuStatistics = new System.Windows.Forms.ToolStripMenuItem();
-            this.MnuItemHelp = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuManual = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripTool = new System.Windows.Forms.ToolStrip();
             this.btnSave = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
@@ -98,6 +94,7 @@
             this.btnSetting = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.btnClose = new System.Windows.Forms.ToolStripButton();
+            this.ccbCategories = new CheckedComboBox();
             this.toolStripContainer1.ContentPanel.SuspendLayout();
             this.toolStripContainer1.TopToolStripPanel.SuspendLayout();
             this.toolStripContainer1.SuspendLayout();
@@ -236,16 +233,6 @@
             this.chkPayCash.TabIndex = 59;
             this.chkPayCash.Text = "現金";
             this.chkPayCash.UseVisualStyleBackColor = true;
-            // 
-            // ccbCategories
-            // 
-            this.ccbCategories.DropDownHeight = 1;
-            this.ccbCategories.FormattingEnabled = true;
-            this.ccbCategories.IntegralHeight = false;
-            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
-            this.ccbCategories.Name = "ccbCategories";
-            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
-            this.ccbCategories.TabIndex = 58;
             // 
             // btnFind
             // 
@@ -578,8 +565,7 @@
             this.MnuFile,
             this.MnuDisplay,
             this.MnuEdit,
-            this.MnuTools,
-            this.MnuItemHelp});
+            this.MnuTools});
             this.menuStrip.Location = new System.Drawing.Point(0, 0);
             this.menuStrip.Name = "menuStrip";
             this.menuStrip.Size = new System.Drawing.Size(790, 24);
@@ -589,30 +575,25 @@
             // MnuFile
             // 
             this.MnuFile.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.MnuCreateBook,
             this.MnuSave,
             this.MnuClose});
             this.MnuFile.Name = "MnuFile";
             this.MnuFile.Size = new System.Drawing.Size(88, 20);
             this.MnuFile.Text = "ファイル（F）";
             // 
-            // MnuCreateBook
-            // 
-            this.MnuCreateBook.Name = "MnuCreateBook";
-            this.MnuCreateBook.Size = new System.Drawing.Size(168, 22);
-            this.MnuCreateBook.Text = "帳簿（N）";
-            // 
             // MnuSave
             // 
             this.MnuSave.Name = "MnuSave";
-            this.MnuSave.Size = new System.Drawing.Size(168, 22);
+            this.MnuSave.Size = new System.Drawing.Size(180, 22);
             this.MnuSave.Text = "上書き保存（S）";
+            this.MnuSave.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // MnuClose
             // 
             this.MnuClose.Name = "MnuClose";
-            this.MnuClose.Size = new System.Drawing.Size(168, 22);
+            this.MnuClose.Size = new System.Drawing.Size(180, 22);
             this.MnuClose.Text = "閉じる（X）";
+            this.MnuClose.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // MnuDisplay
             // 
@@ -626,7 +607,7 @@
             // 
             this.MnuShowAllTransactions.CheckOnClick = true;
             this.MnuShowAllTransactions.Name = "MnuShowAllTransactions";
-            this.MnuShowAllTransactions.Size = new System.Drawing.Size(173, 22);
+            this.MnuShowAllTransactions.Size = new System.Drawing.Size(180, 22);
             this.MnuShowAllTransactions.Text = "全期間表示（A）";
             this.MnuShowAllTransactions.Click += new System.EventHandler(this.ControlButtonClick);
             // 
@@ -635,7 +616,7 @@
             this.MnuEdit.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.MnuAddExpense,
             this.MnuDeleteExpense,
-            this.MnuEditExpense});
+            this.MnuQuickAdd});
             this.MnuEdit.Name = "MnuEdit";
             this.MnuEdit.Size = new System.Drawing.Size(77, 20);
             this.MnuEdit.Text = "編集（E）";
@@ -645,18 +626,21 @@
             this.MnuAddExpense.Name = "MnuAddExpense";
             this.MnuAddExpense.Size = new System.Drawing.Size(170, 22);
             this.MnuAddExpense.Text = "支出追加（A）";
+            this.MnuAddExpense.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // MnuDeleteExpense
             // 
             this.MnuDeleteExpense.Name = "MnuDeleteExpense";
             this.MnuDeleteExpense.Size = new System.Drawing.Size(170, 22);
             this.MnuDeleteExpense.Text = "支出削除（D）";
+            this.MnuDeleteExpense.Click += new System.EventHandler(this.ControlButtonClick);
             // 
-            // MnuEditExpense
+            // MnuQuickAdd
             // 
-            this.MnuEditExpense.Name = "MnuEditExpense";
-            this.MnuEditExpense.Size = new System.Drawing.Size(170, 22);
-            this.MnuEditExpense.Text = "クイック入力（Q）";
+            this.MnuQuickAdd.Name = "MnuQuickAdd";
+            this.MnuQuickAdd.Size = new System.Drawing.Size(170, 22);
+            this.MnuQuickAdd.Text = "クイック入力（Q）";
+            this.MnuQuickAdd.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // MnuTools
             // 
@@ -672,26 +656,14 @@
             this.mnuAddIncome.Name = "mnuAddIncome";
             this.mnuAddIncome.Size = new System.Drawing.Size(155, 22);
             this.mnuAddIncome.Text = "収入入力（I）";
+            this.mnuAddIncome.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // mnuStatistics
             // 
             this.mnuStatistics.Name = "mnuStatistics";
             this.mnuStatistics.Size = new System.Drawing.Size(155, 22);
-            this.mnuStatistics.Text = "統計";
-            // 
-            // MnuItemHelp
-            // 
-            this.MnuItemHelp.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.mnuManual});
-            this.MnuItemHelp.Name = "MnuItemHelp";
-            this.MnuItemHelp.Size = new System.Drawing.Size(86, 20);
-            this.MnuItemHelp.Text = "ヘルプ（H）";
-            // 
-            // mnuManual
-            // 
-            this.mnuManual.Name = "mnuManual";
-            this.mnuManual.Size = new System.Drawing.Size(161, 22);
-            this.mnuManual.Text = "マニュアル（M）";
+            this.mnuStatistics.Text = "統計（S）";
+            this.mnuStatistics.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // toolStripTool
             // 
@@ -818,6 +790,16 @@
             this.btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.btnClose.Click += new System.EventHandler(this.ControlButtonClick);
             // 
+            // ccbCategories
+            // 
+            this.ccbCategories.DropDownHeight = 1;
+            this.ccbCategories.FormattingEnabled = true;
+            this.ccbCategories.IntegralHeight = false;
+            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
+            this.ccbCategories.Name = "ccbCategories";
+            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
+            this.ccbCategories.TabIndex = 58;
+            // 
             // SokatsuForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -857,15 +839,13 @@
         private System.Windows.Forms.ToolStripContainer toolStripContainer1;
         private System.Windows.Forms.MenuStrip menuStrip;
         private System.Windows.Forms.ToolStripMenuItem MnuFile;
-        private System.Windows.Forms.ToolStripMenuItem MnuCreateBook;
         private System.Windows.Forms.ToolStripMenuItem MnuEdit;
         private System.Windows.Forms.ToolStripMenuItem MnuSave;
         private System.Windows.Forms.ToolStripMenuItem MnuAddExpense;
         private System.Windows.Forms.ToolStripMenuItem MnuClose;
         private System.Windows.Forms.ToolStripMenuItem MnuDeleteExpense;
-        private System.Windows.Forms.ToolStripMenuItem MnuEditExpense;
+        private System.Windows.Forms.ToolStripMenuItem MnuQuickAdd;
         private System.Windows.Forms.ToolStripMenuItem MnuTools;
-        private System.Windows.Forms.ToolStripMenuItem MnuItemHelp;
         private System.Windows.Forms.ToolStrip toolStripTool;
         private System.Windows.Forms.ToolStripButton btnStatistics;
         private System.Windows.Forms.ToolStripButton btnIncome;
@@ -922,6 +902,5 @@
         private System.Windows.Forms.Button btnPayThisMonth;
         private System.Windows.Forms.ToolStripMenuItem mnuAddIncome;
         private System.Windows.Forms.ToolStripMenuItem mnuStatistics;
-        private System.Windows.Forms.ToolStripMenuItem mnuManual;
     }
 }

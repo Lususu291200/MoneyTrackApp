@@ -81,7 +81,7 @@ namespace MoneyTrackApp.Controls
             _categoryColumn.Name = ColCategory;
             _categoryColumn.HeaderText = "カテゴリ";
             _categoryColumn.Width = 150;
-            _categoryColumn.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
+            _categoryColumn.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
             _categoryColumn.DisplayMember = "Name";
             _categoryColumn.ValueMember = "Id";
             _categoryColumn.DataSource = new List<CategoryRec>();

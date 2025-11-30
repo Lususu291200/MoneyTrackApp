@@ -76,7 +76,7 @@ namespace MoneyTrackApp.Controls
             _categoryColumn.Name = ColCategory;
             _categoryColumn.HeaderText = "カテゴリ";
             _categoryColumn.Width = 140;
-            _categoryColumn.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
+            _categoryColumn.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
             _categoryColumn.DisplayMember = "Name";
             _categoryColumn.ValueMember = "Id";
             _categoryColumn.DataSource = new List<CategoryRec>();
@@ -106,7 +106,7 @@ namespace MoneyTrackApp.Controls
             paymentCol.Name = ColPaymentMethod;
             paymentCol.HeaderText = "支払方法";
             paymentCol.Width = 110;
-            paymentCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
+            paymentCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
             paymentCol.Items.AddRange(
                 AppText.PaymentMethod_Cash,
                 AppText.PaymentMethod_CreditCard

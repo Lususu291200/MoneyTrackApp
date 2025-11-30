@@ -130,18 +130,21 @@ namespace MoneyTrack.Forms
             switch (name)
             {
                 case "btnAddTransaction":
+                case "MnuAddExpense":
                     TransactionGrid?.AddNewRow();
                     break;
                 case "MnuShowAllTransactions":
                     ToggleShowAll();
                     break;
                 case "btnSave":
+                case "MnuSave":
                     Save();
                     break;
                 case "btnSetting":
                     OpenSetting();
                     break;
                 case "btnIncome":
+                case "mnuAddIncome":
                     OpenIncomeForm();
                     break;
                 case "btnFind":
@@ -151,17 +154,21 @@ namespace MoneyTrack.Forms
                     ClearFilter();
                     break;
                 case "btnStatistics":
+                case "mnuStatistics":
                     OpenDashboard();
                     break;
                 case "btnQuickInput":
+                case "MnuQuickAdd":
                     OpenQuickInput();
                     break;
                 case "btnDeleteTransaction":
+                case "MnuDeleteExpense":
                     DeleteTransaction();
                     break;
                 case "btnClose":
-                    this.Close();
-                    break;
+                case "MnuClose":
+                     this.Close();
+                     break;
                 case "btnPayThisMonth":
                     PayThisMonth();
                     break;
