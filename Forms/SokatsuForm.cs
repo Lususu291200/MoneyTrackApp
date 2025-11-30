@@ -118,6 +118,9 @@ namespace MoneyTrack.Forms
                 case "btnQuickInput":
                     OpenQuickInput();
                     break;
+                case "btnDeleteTransaction":
+                    DeleteTransaction();
+                    break;
             }
         }
 
@@ -319,6 +322,24 @@ namespace MoneyTrack.Forms
 
             LoadGridFromAppData();
             UpdateMonthlySummary();
+        }
+
+        /// <summary>
+        /// ツールバーの支出削除ボタン押下時
+        /// </summary>
+        private void DeleteTransaction()
+        {
+            if (TransactionGrid == null)
+            {
+                return;
+            }
+
+            bool deleted = TransactionGrid.DeleteCurrentRowWithConfirm();
+            if (deleted)
+            {
+                // 削除されたら集計を更新
+                UpdateMonthlySummary();
+            }
         }
 
         /// <summary>

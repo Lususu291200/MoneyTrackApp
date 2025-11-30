@@ -153,38 +153,9 @@ namespace MoneyTrackApp.Controls
 
         private void Grid_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Delete &&
-                Grid.CurrentRow != null &&
-                !Grid.CurrentRow.IsNewRow)
+            if (e.KeyCode == Keys.Delete)
             {
-                TransactionRec rec = Grid.CurrentRow.Tag as TransactionRec;
-                if (rec == null)
-                {
-                    return;
-                }
-
-                if (rec.IsFromFixedAmount)
-                {
-                    MessageBox.Show(
-                        "この取引は固定金額から自動生成されているため、ここでは削除できません。\n" +
-                        "設定画面の「固定金額」タブから変更してください。",
-                        "削除不可",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-                    return;
-                }
-
-                DialogResult result = MessageBox.Show(
-                    AppText.Message_DeleteConfirm,
-                    AppText.Message_ConfirmTitle,
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-
-                if (result == DialogResult.Yes)
-                {
-                    DeleteTransactionFromAppData(rec);
-                    Grid.Rows.Remove(Grid.CurrentRow);
-                }
+                DeleteCurrentRowWithConfirm();
             }
         }
 
@@ -544,6 +515,46 @@ namespace MoneyTrackApp.Controls
 
             rec.IsEdited = true;
             rec.UpdatedAt = DateTime.Now;
+        }
+
+        public bool DeleteCurrentRowWithConfirm()
+        {
+            if (Grid.CurrentRow == null || Grid.CurrentRow.IsNewRow)
+            {
+                return false;
+            }
+
+            TransactionRec rec = Grid.CurrentRow.Tag as TransactionRec;
+            if (rec == null)
+            {
+                return false;
+            }
+
+            if (rec.IsFromFixedAmount)
+            {
+                MessageBox.Show(
+                    "この取引は固定金額から自動生成されているため、ここでは削除できません。\n" +
+                    "設定画面の「固定金額」タブから変更してください。",
+                    "削除不可",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return false;
+            }
+
+            DialogResult result = MessageBox.Show(
+                AppText.Message_DeleteConfirm,
+                AppText.Message_ConfirmTitle,
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result != DialogResult.Yes)
+            {
+                return false;
+            }
+
+            DeleteTransactionFromAppData(rec);
+            Grid.Rows.Remove(Grid.CurrentRow);
+            return true;
         }
 
         private void DeleteTransactionFromAppData(TransactionRec rec)
