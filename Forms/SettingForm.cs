@@ -44,6 +44,8 @@ namespace MoneyTrack.Forms
 
             _yosanGrid.AttachCategoryGrid(_categoryGrid);
             _categoryGrid.AttachYosanGrid(_yosanGrid);
+
+            SettingTab.Deselecting += SettingTab_Deselecting;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -51,6 +53,70 @@ namespace MoneyTrack.Forms
             base.OnLoad(e);
 
             _categoryGrid.LoadFromAppData();
+            _yosanGrid.LoadFromAppData();
+            _fixedAmountGrid.LoadFromAppData();
+        }
+
+        private void SettingTab_Deselecting(object sender, TabControlCancelEventArgs e)
+        {
+            // tab đang rời khỏi (khác Selecting)
+            TabPage leavingTab = e.TabPage;
+
+            // chỉ xử lý nếu đang rời khỏi tab Category
+            if (leavingTab != tpCategories)
+            {
+                return;
+            }
+
+            // không thay đổi → cho phép đổi tab
+            if (!_categoryGrid.HasChanged())
+            {
+                return;
+            }
+
+            // hiển thị cảnh báo
+            DialogResult dr = MessageBox.Show(
+                "カテゴリが変更されています。\n保存しますか？",
+                "確認",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Warning);
+
+            if (dr == DialogResult.No || dr == DialogResult.Cancel)
+            {
+                e.Cancel = true;   // ngăn đổi tab
+                return;
+            }
+
+            // kiểm tra lỗi nhập
+            string msg;
+            if (!_categoryGrid.ValidateAllRows(out msg))
+            {
+                MessageBox.Show(msg, "入力エラー",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                e.Cancel = true;
+                return;
+            }
+
+            // lưu vào AppData
+            _categoryGrid.ApplyToAppData();
+
+            try
+            {
+                _dataManager.SaveAll();
+                _categoryGrid.LoadFromAppData();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "保存中にエラーが発生しました。\n" + ex.Message,
+                    "エラー",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                e.Cancel = true;
+                return;
+            }
+
+            // reload hai tab còn lại
             _yosanGrid.LoadFromAppData();
             _fixedAmountGrid.LoadFromAppData();
         }

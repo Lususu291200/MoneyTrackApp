@@ -28,6 +28,11 @@ namespace MoneyTrackApp.Controls
         /// <summary>繰返予算グリッド（カテゴリ使用中チェック用）</summary>
         private YosanGrid _yosanGrid;
 
+        /// <summary>
+        /// 画面上で何か変更が行われたかどうかを示すフラグ。
+        /// </summary>
+        private bool _isDirty = false;
+
         /// <summary>カテゴリ一覧変更イベント</summary>
         public event EventHandler CategoriesChanged;
 
@@ -146,6 +151,8 @@ namespace MoneyTrackApp.Controls
                 {
                     rec.Name = string.Empty;
                 }
+
+                _isDirty = true;  // 何か変更されたのでダーティフラグを立てる
                 RaiseCategoriesChanged();
                 return;
             }
@@ -185,6 +192,7 @@ namespace MoneyTrackApp.Controls
 
                 // 使用されていない場合のみ種別変更を反映
                 rec.Type = newType;
+                _isDirty = true;  // 変更あり
                 RaiseCategoriesChanged();
             }
         }
@@ -216,7 +224,7 @@ namespace MoneyTrackApp.Controls
                 _categories.Add(rec);
             }
 
-            // スナップショット作成
+            // スナップショット作成（現在の _categories をコピー）
             _originalSnapshot = new List<CategoryRec>();
             int i;
             for (i = 0; i < _categories.Count; i++)
@@ -229,6 +237,8 @@ namespace MoneyTrackApp.Controls
                 copy.BookID = c.BookID;
                 _originalSnapshot.Add(copy);
             }
+
+            _isDirty = false; // 読み込み直後は未変更扱い
 
             RefreshGrid();
             RaiseCategoriesChanged();
@@ -282,6 +292,8 @@ namespace MoneyTrackApp.Controls
             rec.BookID = book.BookID;
 
             _categories.Add(rec);
+
+            _isDirty = true; // 新規追加なので変更あり
 
             int rowIndex = Grid.Rows.Add();
             DataGridViewRow row = Grid.Rows[rowIndex];
@@ -347,6 +359,8 @@ namespace MoneyTrackApp.Controls
             _categories.Remove(rec);
             Grid.Rows.Remove(row);
 
+            _isDirty = true; // 削除も変更扱い
+
             Grid.Invalidate();
             Grid.Refresh();
 
@@ -384,6 +398,21 @@ namespace MoneyTrackApp.Controls
                 CategoryRec rec = _categories[i];
                 AppData.Instance.Categories[rec.Id] = rec;
             }
+
+            // ★ 保存後、現在の状態を新しいスナップショットとして記録
+            _originalSnapshot = new List<CategoryRec>();
+            for (i = 0; i < _categories.Count; i++)
+            {
+                CategoryRec c = _categories[i];
+                CategoryRec copy = new CategoryRec();
+                copy.Id = c.Id;
+                copy.Name = c.Name;
+                copy.Type = c.Type;
+                copy.BookID = c.BookID;
+                _originalSnapshot.Add(copy);
+            }
+
+            _isDirty = false; // 保存済みなので未変更状態に戻す
         }
 
         /// <summary>
@@ -423,6 +452,13 @@ namespace MoneyTrackApp.Controls
         /// </summary>
         public bool HasChanged()
         {
+            // 画面上で何か変更されたら true
+            if (_isDirty)
+            {
+                return true;
+            }
+
+            // 念のためスナップショットとの比較も行う
             if (_categories.Count != _originalSnapshot.Count) return true;
 
             int i;
