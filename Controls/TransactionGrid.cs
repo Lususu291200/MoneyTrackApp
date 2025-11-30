@@ -76,6 +76,7 @@ namespace MoneyTrackApp.Controls
             categoryCol.DataSource = categoryList;
             categoryCol.DisplayMember = nameof(CategoryRec.Name);
             categoryCol.ValueMember = nameof(CategoryRec.Id);
+            categoryCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
             Grid.Columns.Add(categoryCol);
 
             DataGridViewComboBoxColumn colPayment = new DataGridViewComboBoxColumn();
@@ -84,6 +85,7 @@ namespace MoneyTrackApp.Controls
             colPayment.Width = 109;
             colPayment.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
             colPayment.Items.AddRange(AppText.PaymentMethod_Cash, AppText.PaymentMethod_CreditCard);
+            colPayment.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
             Grid.Columns.Add(colPayment);
 
             DataGridViewTextBoxColumn amountCol = new DataGridViewTextBoxColumn();
@@ -106,6 +108,7 @@ namespace MoneyTrackApp.Controls
             }
 
             AttachNumericOnly(nameof(TransactionRec.Amount));
+            AttachAmountFormatting(nameof(TransactionRec.Amount));
         }
 
         private static List<CategoryRec> BuildExpenseCategoryList()
@@ -168,6 +171,20 @@ namespace MoneyTrackApp.Controls
             {
                 Grid.EndEdit();
             };
+
+            Grid.CellFormatting += Grid_CellFormatting;
+        }
+
+        private void Grid_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            var row = Grid.Rows[e.RowIndex];
+            if (row.Tag is TransactionRec rec && rec.IsFromFixedAmount)
+            {
+                e.CellStyle.BackColor = Color.LightYellow;
+                e.CellStyle.ForeColor = Color.Black;
+            }
         }
 
         private void Grid_KeyDown(object sender, KeyEventArgs e)
@@ -332,8 +349,6 @@ namespace MoneyTrackApp.Controls
                     if (t.IsFromFixedAmount)
                     {
                         row.ReadOnly = true;
-                        row.DefaultCellStyle.BackColor = Color.LightGray;
-                        row.DefaultCellStyle.ForeColor = Color.DarkGray;
                     }
                 }
             });

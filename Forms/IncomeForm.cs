@@ -111,10 +111,16 @@ namespace MoneyTrack.Forms
                 return;
             }
 
-            // AppData 側のフラグ更新
-            _incomeGrid.DeleteIncomeFromAppData(rec);
+            // ここで削除可能かどうかチェック
+            bool canDelete = _incomeGrid.DeleteIncomeFromAppData(rec);
 
-            // グリッドから行を削除
+            if (!canDelete)
+            {
+                // 削除不可 → Grid から削除しない
+                return;
+            }
+
+            // 削除可能 → Grid から行を削除
             _incomeGrid.DataGridView.Rows.Remove(row);
         }
 

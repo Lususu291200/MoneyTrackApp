@@ -144,6 +144,7 @@ namespace MoneyTrackApp.Controls
             AttachNumericOnly(ColAmount);
 
             RefreshCategoryDataSource();
+            AttachAmountFormatting("Amount");
         }
 
         protected override void RegisterEvents()

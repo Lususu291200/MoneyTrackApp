@@ -124,6 +124,8 @@ namespace MoneyTrackApp.Controls
 
             // 初期表示用にカテゴリ DataSource を構築
             RefreshCategoryComboDataSource();
+
+            AttachAmountFormatting("LimitAmount");
         }
 
         /// <summary>

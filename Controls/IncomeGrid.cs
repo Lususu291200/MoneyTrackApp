@@ -79,7 +79,7 @@ namespace MoneyTrackApp.Controls
             categoryCol.Name = nameof(TransactionRec.CategoryId);
             categoryCol.HeaderText = "カテゴリ";
             categoryCol.Width = 140;
-            categoryCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
+            categoryCol.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
 
             List<CategoryRec> catList = BuildIncomeCategoryList();
             categoryCol.DataSource = catList;
@@ -113,6 +113,7 @@ namespace MoneyTrackApp.Controls
 
             // 金額列は数字のみ許可
             AttachNumericOnly(nameof(TransactionRec.Amount));
+            AttachAmountFormatting(nameof(TransactionRec.Amount));
         }
 
         /// <summary>
@@ -162,6 +163,20 @@ namespace MoneyTrackApp.Controls
                     Grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
                 }
             };
+
+            Grid.CellFormatting += Grid_CellFormatting;
+        }
+
+        private void Grid_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            var row = Grid.Rows[e.RowIndex];
+            if (row.Tag is TransactionRec rec && rec.IsFromFixedAmount)
+            {
+                e.CellStyle.BackColor = Color.LightYellow;
+                e.CellStyle.ForeColor = Color.Black;
+            }
         }
 
         private void Grid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
@@ -483,42 +498,45 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 指定した収入レコードを削除フラグ付きで AppData から削除する。
-        /// （実際の削除は TransactionDataHandler.Save() が行う）
+        /// 指定した収入レコードを削除できるかどうかを判定し、
+        /// 削除フラグを設定する。削除できない場合は false を返す。
         /// </summary>
-        public void DeleteIncomeFromAppData(TransactionRec rec)
+        public bool DeleteIncomeFromAppData(TransactionRec rec)
         {
             BookRec book = CurrentBook;
             if (book == null)
             {
-                return;
+                return false;
             }
 
+            // 固定金額から生成された収入は削除不可
             if (rec.IsFromFixedAmount)
             {
                 MessageBox.Show(
-                    "この収入は固定金額から自動生成されているため、ここでは削除できません。\n" +
+                    "この収入は固定金額から自動生成されているため削除できません。\n" +
                     "設定画面の「固定金額」タブから変更してください。",
                     "削除不可",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
-                return;
+
+                return false;   // ★★★ここ重要★★★
             }
 
             int ym = rec.Date.Year * 100 + rec.Date.Month;
             MonthRec month = book.GetOrLoadMonth(ym);
 
-            int i;
-            for (i = 0; i < month.Transactions.Count; i++)
+            for (int i = 0; i < month.Transactions.Count; i++)
             {
                 TransactionRec t = month.Transactions[i];
                 if (t.Id == rec.Id)
                 {
                     t.IsDeleted = true;
                     t.UpdatedAt = DateTime.Now;
-                    break;
+                    return true;
                 }
             }
+
+            return false;
         }
 
         // ============================================================
