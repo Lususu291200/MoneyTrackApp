@@ -59,7 +59,6 @@
             this.lblYen3 = new System.Windows.Forms.Label();
             this.txtDebt = new System.Windows.Forms.TextBox();
             this.lblYen2 = new System.Windows.Forms.Label();
-            this.btnPayThisMonth = new System.Windows.Forms.Button();
             this.lblExpense = new System.Windows.Forms.Label();
             this.txtExpense = new System.Windows.Forms.TextBox();
             this.lblDebt = new System.Windows.Forms.Label();
@@ -96,6 +95,7 @@
             this.btnSetting = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.btnClose = new System.Windows.Forms.ToolStripButton();
+            this.btnPayThisMonth = new System.Windows.Forms.Button();
             this.ccbCategories = new CheckedComboBox();
             this.toolStripContainer1.ContentPanel.SuspendLayout();
             this.toolStripContainer1.TopToolStripPanel.SuspendLayout();
@@ -402,6 +402,7 @@
             // 
             // txtSavings
             // 
+            this.txtSavings.Enabled = false;
             this.txtSavings.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.txtSavings.Location = new System.Drawing.Point(73, 112);
             this.txtSavings.Name = "txtSavings";
@@ -430,6 +431,7 @@
             // 
             // txtDebt
             // 
+            this.txtDebt.Enabled = false;
             this.txtDebt.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.txtDebt.Location = new System.Drawing.Point(73, 88);
             this.txtDebt.Name = "txtDebt";
@@ -446,15 +448,6 @@
             this.lblYen2.TabIndex = 23;
             this.lblYen2.Text = "円";
             // 
-            // btnPayThisMonth
-            // 
-            this.btnPayThisMonth.Location = new System.Drawing.Point(191, 87);
-            this.btnPayThisMonth.Name = "btnPayThisMonth";
-            this.btnPayThisMonth.Size = new System.Drawing.Size(37, 20);
-            this.btnPayThisMonth.TabIndex = 5;
-            this.btnPayThisMonth.Text = "支払";
-            this.btnPayThisMonth.UseVisualStyleBackColor = true;
-            // 
             // lblExpense
             // 
             this.lblExpense.AutoSize = true;
@@ -467,6 +460,7 @@
             // 
             // txtExpense
             // 
+            this.txtExpense.Enabled = false;
             this.txtExpense.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.txtExpense.Location = new System.Drawing.Point(73, 65);
             this.txtExpense.Name = "txtExpense";
@@ -505,6 +499,7 @@
             // 
             // txtIncome
             // 
+            this.txtIncome.Enabled = false;
             this.txtIncome.Font = new System.Drawing.Font("MS Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.txtIncome.Location = new System.Drawing.Point(73, 40);
             this.txtIncome.Name = "txtIncome";
@@ -687,7 +682,7 @@
             this.btnClose});
             this.toolStripTool.Location = new System.Drawing.Point(3, 24);
             this.toolStripTool.Name = "toolStripTool";
-            this.toolStripTool.Size = new System.Drawing.Size(476, 44);
+            this.toolStripTool.Size = new System.Drawing.Size(445, 44);
             this.toolStripTool.TabIndex = 8;
             this.toolStripTool.Text = "toolStrip2";
             // 
@@ -790,6 +785,15 @@
             this.btnClose.Text = "閉じる";
             this.btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             // 
+            // btnPayThisMonth
+            // 
+            this.btnPayThisMonth.Location = new System.Drawing.Point(191, 87);
+            this.btnPayThisMonth.Name = "btnPayThisMonth";
+            this.btnPayThisMonth.Size = new System.Drawing.Size(37, 20);
+            this.btnPayThisMonth.TabIndex = 5;
+            this.btnPayThisMonth.Text = "支払";
+            this.btnPayThisMonth.UseVisualStyleBackColor = true;
+            // 
             // ccbCategories
             // 
             this.ccbCategories.DropDownHeight = 1;
@@ -885,7 +889,6 @@
         private System.Windows.Forms.Label lblYen3;
         private System.Windows.Forms.TextBox txtDebt;
         private System.Windows.Forms.Label lblYen2;
-        private System.Windows.Forms.Button btnPayThisMonth;
         private System.Windows.Forms.Label lblExpense;
         private System.Windows.Forms.TextBox txtExpense;
         private System.Windows.Forms.Label lblDebt;
@@ -903,5 +906,6 @@
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
         private System.Windows.Forms.ToolStripButton btnQuickInput;
+        private System.Windows.Forms.Button btnPayThisMonth;
     }
 }

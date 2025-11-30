@@ -478,7 +478,11 @@ namespace MoneyTrackApp.Controls
             }
             rec.UpdatedAt = DateTime.Now;
 
+            // 保存
             SaveTransactionToAppData(rec);
+
+            RowEdited?.Invoke(this, new TransactionRowEventArgs(rec, row.Index));
+
             return rec;
         }
 

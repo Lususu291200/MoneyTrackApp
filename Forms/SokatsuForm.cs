@@ -26,6 +26,7 @@ namespace MoneyTrack.Forms
         public SokatsuForm()
         {
             InitializeComponent();
+            dtpThisMonth.Value = DateTime.Today;
             InitializeTransactionGrid();
             RegisterEvents();
             RefreshAll(true);
@@ -53,7 +54,11 @@ namespace MoneyTrack.Forms
                     RefreshAll();
                 }
             };
+
             TransactionGrid.RowEdited += OnTransactionRowEdited;
+
+            // 今月支払ボタンクリック
+            btnPayThisMonth.Click += BtnPayThisMonth_Click;
         }
 
         /// <summary>
@@ -61,15 +66,16 @@ namespace MoneyTrack.Forms
         /// </summary>
         private void OnTransactionRowEdited(object sender, TransactionRowEventArgs e)
         {
+            // 全期間表示の場合
             if (AppState.Instance.IsDisplayAllMonth)
             {
                 LoadGridFromAppData();
+                UpdateMonthlySummary();
                 return;
             }
-            var rec = e.Data;
-            dtpThisMonth.Value = rec.Date;
-            AppState.Instance.CurrentMonth = rec.Date;
+
             LoadGridFromAppData();
+            UpdateMonthlySummary();
         }
 
         /// <summary>
@@ -216,6 +222,77 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
+        /// 今月のクレジットカード支払分をすべて現金に変更し、保存する。
+        /// </summary>
+        private void BtnPayThisMonth_Click(object sender, EventArgs e)
+        {
+            if (AppState.Instance.IsDisplayAllMonth)
+            {
+                // 全期間表示中は支払不可
+                return;
+            }
+
+            var book = AppData.Instance.CurrentBook;
+            if (book == null)
+            {
+                return;
+            }
+
+            int ym = AppState.Instance.CurrentMonth.Year * 100 + AppState.Instance.CurrentMonth.Month;
+            var month = book.GetOrLoadMonth(ym);
+
+            if (month == null)
+            {
+                return;
+            }
+
+            bool changed = false;
+            DateTime now = DateTime.Now;
+
+            foreach (var t in month.Transactions)
+            {
+                if (t.IsDeleted)
+                {
+                    continue;
+                }
+
+                if (t.PaymentMethod == AppText.PaymentMethod_CreditCard)
+                {
+                    t.PaymentMethod = AppText.PaymentMethod_Cash;
+                    t.IsEdited = true;
+                    t.UpdatedAt = now;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                try
+                {
+                    string cs = DatabaseConfig.GetConnectionString();
+                    var manager = new DataManager(cs);
+                    manager.AddHandler(new TransactionDataHandler(AppData.Instance));
+                    manager.SaveAll();
+
+                    RefreshAll(true);
+
+                    MessageBox.Show("クレジットカードの支払を現金に変更しました。",
+                        "完了", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("支払処理中にエラーが発生しました。\n" + ex.Message,
+                        "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            else
+            {
+                MessageBox.Show("今月のクレジットカード支払はありません。",
+                    "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        /// <summary>
         /// 全月表示モードの切り替え処理
         /// </summary>
         private void ToggleShowAll()
@@ -225,6 +302,7 @@ namespace MoneyTrack.Forms
 
             AppState.Instance.IsDisplayAllMonth = showAll;
             dtpThisMonth.Enabled = !showAll;
+            btnPayThisMonth.Enabled = !showAll;
 
             if (!showAll)
             {
@@ -238,7 +316,9 @@ namespace MoneyTrack.Forms
                     AppState.Instance.CurrentMonth = dtpThisMonth.Value;
                 }
             }
+
             LoadGridFromAppData();
+            UpdateMonthlySummary();
         }
 
         /// <summary>
@@ -248,9 +328,15 @@ namespace MoneyTrack.Forms
         /// </summary>
         private List<TransactionRec> GetBaseList()
         {
+            var book = AppData.Instance.CurrentBook;
+            if (book == null)
+            {
+                return new List<TransactionRec>();
+            }
+
             if (AppState.Instance.IsDisplayAllMonth)
             {
-                return AppData.Instance.CurrentBook
+                return book
                     .GetAllMonths()
                     .SelectMany(m => m.Transactions)
                     .Where(t => !t.IsDeleted &&
@@ -262,7 +348,7 @@ namespace MoneyTrack.Forms
                 int ym = AppState.Instance.CurrentMonth.Year * 100 +
                          AppState.Instance.CurrentMonth.Month;
 
-                return AppData.Instance.CurrentBook
+                return book
                     .GetOrLoadMonth(ym)
                     .Transactions
                     .Where(t => !t.IsDeleted &&
@@ -363,9 +449,23 @@ namespace MoneyTrack.Forms
         private void RefreshAll(bool reloadCategories = false)
         {
             TransactionGrid?.CommitCurrentRow();
-            AppState.Instance.CurrentMonth = dtpThisMonth.Value;
+
+            if (!AppState.Instance.IsDisplayAllMonth)
+            {
+                AppState.Instance.CurrentMonth = dtpThisMonth.Value;
+            }
+
             LoadGridFromAppData();
-            if (reloadCategories) LoadExpenseCategories();
+
+            if (reloadCategories)
+            {
+                LoadExpenseCategories();
+            }
+
+            UpdateMonthlySummary();
+
+            // 全期間表示中は今月支払ボタンは無効
+            btnPayThisMonth.Enabled = !AppState.Instance.IsDisplayAllMonth;
         }
 
         /// <summary>
@@ -387,6 +487,73 @@ namespace MoneyTrack.Forms
                 .Select(x => x.Value.Name)
                 .ToList();
             ccbCategories.SetItems(items);
+        }
+
+        /// <summary>
+        /// 今月の収入・支出・負債・貯金を計算して画面に反映する。
+        /// </summary>
+        private void UpdateMonthlySummary()
+        {
+            if (AppState.Instance.IsDisplayAllMonth)
+            {
+                // 全期間表示では集計しない
+                txtIncome.Text = "";
+                txtExpense.Text = "";
+                txtDebt.Text = "";
+                txtSavings.Text = "";
+                return;
+            }
+
+            var book = AppData.Instance.CurrentBook;
+            if (book == null)
+            {
+                txtIncome.Text = "";
+                txtExpense.Text = "";
+                txtDebt.Text = "";
+                txtSavings.Text = "";
+                return;
+            }
+
+            int ym = AppState.Instance.CurrentMonth.Year * 100 + AppState.Instance.CurrentMonth.Month;
+            var month = book.GetOrLoadMonth(ym);
+            if (month == null)
+            {
+                txtIncome.Text = "";
+                txtExpense.Text = "";
+                txtDebt.Text = "";
+                txtSavings.Text = "";
+                return;
+            }
+
+            decimal income = 0;
+            decimal expense = 0;
+            decimal debt = 0;
+
+            foreach (var t in month.Transactions)
+            {
+                if (t.IsDeleted) continue;
+
+                if (t.Type == TransactionRec.TransactionType.Income)
+                {
+                    income += t.Amount;
+                }
+                else
+                {
+                    expense += t.Amount;
+
+                    if (t.PaymentMethod == AppText.PaymentMethod_CreditCard)
+                    {
+                        debt += t.Amount;
+                    }
+                }
+            }
+
+            decimal savings = income - expense;
+
+            txtIncome.Text = income.ToString();
+            txtExpense.Text = expense.ToString();
+            txtDebt.Text = debt.ToString();
+            txtSavings.Text = savings.ToString();
         }
     }
 }
