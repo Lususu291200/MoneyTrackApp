@@ -40,45 +40,50 @@
             // 
             // btnAdd
             // 
-            this.btnAdd.Location = new System.Drawing.Point(270, 408);
+            this.btnAdd.Location = new System.Drawing.Point(405, 628);
+            this.btnAdd.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(81, 30);
+            this.btnAdd.Size = new System.Drawing.Size(122, 46);
             this.btnAdd.TabIndex = 12;
             this.btnAdd.Text = "追加";
             this.btnAdd.UseVisualStyleBackColor = true;
             // 
             // btnDelete
             // 
-            this.btnDelete.Location = new System.Drawing.Point(357, 408);
+            this.btnDelete.Location = new System.Drawing.Point(536, 628);
+            this.btnDelete.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(81, 30);
+            this.btnDelete.Size = new System.Drawing.Size(122, 46);
             this.btnDelete.TabIndex = 11;
             this.btnDelete.Text = "削除";
             this.btnDelete.UseVisualStyleBackColor = true;
             // 
             // btnCancel
             // 
-            this.btnCancel.Location = new System.Drawing.Point(534, 408);
+            this.btnCancel.Location = new System.Drawing.Point(801, 628);
+            this.btnCancel.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.btnCancel.Name = "btnCancel";
-            this.btnCancel.Size = new System.Drawing.Size(81, 30);
+            this.btnCancel.Size = new System.Drawing.Size(122, 46);
             this.btnCancel.TabIndex = 10;
             this.btnCancel.Text = "キャンセル";
             this.btnCancel.UseVisualStyleBackColor = true;
             // 
             // btnOK
             // 
-            this.btnOK.Location = new System.Drawing.Point(444, 408);
+            this.btnOK.Location = new System.Drawing.Point(666, 628);
+            this.btnOK.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.btnOK.Name = "btnOK";
-            this.btnOK.Size = new System.Drawing.Size(81, 30);
+            this.btnOK.Size = new System.Drawing.Size(122, 46);
             this.btnOK.TabIndex = 9;
             this.btnOK.Text = "OK";
             this.btnOK.UseVisualStyleBackColor = true;
             // 
             // panelInCome
             // 
-            this.panelInCome.Location = new System.Drawing.Point(13, 58);
+            this.panelInCome.Location = new System.Drawing.Point(20, 89);
+            this.panelInCome.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.panelInCome.Name = "panelInCome";
-            this.panelInCome.Size = new System.Drawing.Size(612, 344);
+            this.panelInCome.Size = new System.Drawing.Size(918, 529);
             this.panelInCome.TabIndex = 13;
             // 
             // dtpThisMonth
@@ -91,11 +96,10 @@
             this.dtpThisMonth.CustomFormat = "yyyy年MM月";
             this.dtpThisMonth.Font = new System.Drawing.Font("MS Gothic", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.dtpThisMonth.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpThisMonth.Location = new System.Drawing.Point(88, 15);
-            this.dtpThisMonth.Margin = new System.Windows.Forms.Padding(2);
+            this.dtpThisMonth.Location = new System.Drawing.Point(132, 23);
             this.dtpThisMonth.Name = "dtpThisMonth";
             this.dtpThisMonth.ShowUpDown = true;
-            this.dtpThisMonth.Size = new System.Drawing.Size(151, 29);
+            this.dtpThisMonth.Size = new System.Drawing.Size(224, 39);
             this.dtpThisMonth.TabIndex = 14;
             this.dtpThisMonth.Value = new System.DateTime(2025, 10, 13, 12, 47, 37, 0);
             // 
@@ -105,18 +109,17 @@
             this.lblThisMonth.BackColor = System.Drawing.Color.Transparent;
             this.lblThisMonth.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
             this.lblThisMonth.ForeColor = System.Drawing.Color.Red;
-            this.lblThisMonth.Location = new System.Drawing.Point(14, 15);
-            this.lblThisMonth.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblThisMonth.Location = new System.Drawing.Point(21, 23);
             this.lblThisMonth.Name = "lblThisMonth";
-            this.lblThisMonth.Size = new System.Drawing.Size(70, 26);
+            this.lblThisMonth.Size = new System.Drawing.Size(100, 37);
             this.lblThisMonth.TabIndex = 15;
             this.lblThisMonth.Text = "年月：";
             // 
             // IncomeForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(637, 450);
+            this.ClientSize = new System.Drawing.Size(956, 692);
             this.Controls.Add(this.dtpThisMonth);
             this.Controls.Add(this.lblThisMonth);
             this.Controls.Add(this.panelInCome);
@@ -126,9 +129,11 @@
             this.Controls.Add(this.btnOK);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "IncomeForm";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "収入";
             this.Load += new System.EventHandler(this.IncomeForm_Load_1);
             this.ResumeLayout(false);

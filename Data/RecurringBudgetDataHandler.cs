@@ -18,6 +18,7 @@ namespace MoneyTrack.Data
         /// <summary>
         /// コンストラクタ。
         /// </summary>
+        /// <param name="appData">アプリ全体の状態を保持する AppData インスタンス。</param>
         public RecurringBudgetDataHandler(AppData appData)
         {
             _appData = appData ?? throw new ArgumentNullException(nameof(appData));
@@ -26,10 +27,14 @@ namespace MoneyTrack.Data
         /// <summary>
         /// RecurringBudgets テーブルの内容を DB から読み込み、
         /// 各 BookRec の RecurringBudgets に反映します。
+        /// 読み込み後、すでにロード済みの MonthRec に対して繰り返し予算を適用します。
         /// </summary>
-        /// <param name="bookID">未使用（全ブック読み込み）</param>
+        /// <param name="conn">オープン済みの SQLite 接続。</param>
+        /// <param name="bookID">未使用（全ブックを対象に読み込み）。</param>
         public void Load(SqliteConnection conn, int bookID)
         {
+            if (conn == null) throw new ArgumentNullException(nameof(conn));
+
             const string sql = @"
                 SELECT Id, BookID, CategoryId, LimitAmount, StartYearMonth, EndYearMonth,
                        CreatedAt, UpdatedAt
@@ -45,6 +50,7 @@ namespace MoneyTrack.Data
                     var book = _appData.Books.Find(b => b.BookID == bId);
                     if (book == null)
                     {
+                        // 対応する Book が存在しない場合はスキップ
                         continue;
                     }
 
@@ -79,8 +85,13 @@ namespace MoneyTrack.Data
         /// AppData 内のすべての RecurringBudgetRec を RecurringBudgets テーブルへ保存します。
         /// 単純化のため、いったん全削除してから再 INSERT します。
         /// </summary>
+        /// <param name="conn">オープン済みの SQLite 接続。</param>
+        /// <param name="tran">現在有効なトランザクション。</param>
         public void Save(SqliteConnection conn, SqliteTransaction tran)
         {
+            if (conn == null) throw new ArgumentNullException(nameof(conn));
+            if (tran == null) throw new ArgumentNullException(nameof(tran));
+
             using (var cmd = new SqliteCommand("DELETE FROM RecurringBudgets;", conn, tran))
             {
                 cmd.ExecuteNonQuery();
@@ -97,7 +108,11 @@ namespace MoneyTrack.Data
 
         /// <summary>
         /// RecurringBudgets テーブルへ 1 件分の繰り返し予算データを INSERT します。
+        /// CreatedAt / UpdatedAt は DB 側で現在日時を設定します。
         /// </summary>
+        /// <param name="conn">オープン済みの SQLite 接続。</param>
+        /// <param name="tran">現在有効なトランザクション。</param>
+        /// <param name="rec">INSERT 対象の繰り返し予算レコード。</param>
         private static void InsertRecurringBudget(SqliteConnection conn, SqliteTransaction tran, RecurringBudgetRec rec)
         {
             const string sql = @"
@@ -116,9 +131,13 @@ namespace MoneyTrack.Data
                 cmd.Parameters.AddWithValue("@StartYearMonth", rec.StartYearMonth);
 
                 if (rec.EndYearMonth.HasValue)
+                {
                     cmd.Parameters.AddWithValue("@EndYearMonth", rec.EndYearMonth.Value);
+                }
                 else
+                {
                     cmd.Parameters.AddWithValue("@EndYearMonth", DBNull.Value);
+                }
 
                 cmd.ExecuteNonQuery();
             }

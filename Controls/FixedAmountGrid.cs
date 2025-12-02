@@ -14,6 +14,8 @@ namespace MoneyTrackApp.Controls
     /// </summary>
     public sealed class FixedAmountGrid : BaseGridControl
     {
+        #region 定数
+
         private const string ColCategory = "CategoryId";
         private const string ColStartYm = "StartYearMonth";
         private const string ColEndYm = "EndYearMonth";
@@ -22,9 +24,11 @@ namespace MoneyTrackApp.Controls
         private const string ColAmount = "Amount";
         private const string ColPaymentMethod = "PaymentMethod";
 
+        #endregion
+
+        #region フィールド
 
         private readonly List<FixedAmountRec> _fixedAmounts = new List<FixedAmountRec>();
-
         public List<FixedAmountRec> OriginalSnapshot = new List<FixedAmountRec>();
 
         private bool _isInternalUpdate = false;
@@ -32,9 +36,14 @@ namespace MoneyTrackApp.Controls
         private DataGridViewComboBoxColumn _categoryColumn;
         private CategoryGrid _categoryGrid;
 
+        #endregion
+
+        #region カテゴリ関連
+
         /// <summary>
         /// カテゴリグリッドへの参照を設定し、カテゴリ変更イベントを購読する。
         /// </summary>
+        /// <param name="categoryGrid">カテゴリグリッド</param>
         public void AttachCategoryGrid(CategoryGrid categoryGrid)
         {
             _categoryGrid = categoryGrid;
@@ -48,26 +57,33 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// CategoryGrid からカテゴリ変更イベントを受け取ったとき、
-        /// コンボボックスの DataSource を再構築する。
+        /// CategoryGrid からの変更通知を受け取り、DataSource を更新する。
         /// </summary>
         private void CategoryGrid_CategoriesChanged(object sender, EventArgs e)
         {
             RefreshCategoryDataSource();
         }
 
+        #endregion
+
+        #region 初期化
+
+        /// <summary>
+        /// グリッド基本設定。
+        /// </summary>
         protected override void InitializeGrid()
         {
             Grid.AllowUserToAddRows = false;
             Grid.MultiSelect = false;
             Grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
-
             Grid.RowHeadersVisible = true;
             Grid.RowHeadersWidth = 30;
-
             Grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
         }
 
+        /// <summary>
+        /// 列を初期化する。
+        /// </summary>
         protected override void InitializeColumns()
         {
             Grid.Columns.Clear();
@@ -101,7 +117,6 @@ namespace MoneyTrackApp.Controls
             nameCol.HeaderText = "名前";
             nameCol.Width = 150;
 
-            // 支払方法列（新規追加）
             DataGridViewComboBoxColumn paymentCol = new DataGridViewComboBoxColumn();
             paymentCol.Name = ColPaymentMethod;
             paymentCol.HeaderText = "支払方法";
@@ -119,18 +134,16 @@ namespace MoneyTrackApp.Controls
             amountCol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             amountCol.DefaultCellStyle.Format = "N0";
 
-            // 列の追加順序
             Grid.Columns.Add(_categoryColumn);
             Grid.Columns.Add(startCol);
             Grid.Columns.Add(endCol);
             Grid.Columns.Add(dayCol);
             Grid.Columns.Add(nameCol);
-            Grid.Columns.Add(paymentCol);   // ← ここで支払方法
+            Grid.Columns.Add(paymentCol);
             Grid.Columns.Add(amountCol);
 
             Font headerFont = new Font("MS Gothic", 9, FontStyle.Bold);
-            int i;
-            for (i = 0; i < Grid.Columns.Count; i++)
+            for (int i = 0; i < Grid.Columns.Count; i++)
             {
                 DataGridViewColumn col = Grid.Columns[i];
                 col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -147,6 +160,9 @@ namespace MoneyTrackApp.Controls
             AttachAmountFormatting("Amount");
         }
 
+        /// <summary>
+        /// イベント登録。
+        /// </summary>
         protected override void RegisterEvents()
         {
             Grid.RowPostPaint += Grid_RowPostPaint;
@@ -154,6 +170,13 @@ namespace MoneyTrackApp.Controls
             Grid.DataError += Grid_DataError;
         }
 
+        #endregion
+
+        #region イベント
+
+        /// <summary>
+        /// DataError 処理。
+        /// </summary>
         private void Grid_DataError(object sender, DataGridViewDataErrorEventArgs e)
         {
             if (e.ColumnIndex >= 0 && Grid.Columns[e.ColumnIndex].Name == ColCategory)
@@ -163,6 +186,9 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        /// <summary>
+        /// 行番号描画。
+        /// </summary>
         private void Grid_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
         {
             string no = (e.RowIndex + 1).ToString();
@@ -179,6 +205,9 @@ namespace MoneyTrackApp.Controls
             e.Graphics.DrawString(no, Grid.Font, Brushes.Black, rect, fmt);
         }
 
+        /// <summary>
+        /// セル編集終了時の反映。
+        /// </summary>
         private void Grid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
             if (_isInternalUpdate)
@@ -319,10 +348,12 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        #endregion
+
+        #region カテゴリ更新処理
+
         /// <summary>
-        /// カテゴリコンボボックスの DataSource を構築する。
-        /// カテゴリタブで未保存のデータも反映させるため、
-        /// CategoryGrid の編集中リストを優先的に使用する。
+        /// カテゴリコンボボックスの DataSource を再構築する。
         /// </summary>
         private void RefreshCategoryDataSource()
         {
@@ -340,7 +371,6 @@ namespace MoneyTrackApp.Controls
                 return;
             }
 
-            // ★ CategoryGrid が設定されていれば、未保存カテゴリを優先
             if (_categoryGrid != null)
             {
                 List<CategoryRec> editing = _categoryGrid.GetEditingCategoriesCopy();
@@ -354,7 +384,6 @@ namespace MoneyTrackApp.Controls
             }
             else
             {
-                // fallback: AppData
                 foreach (var c in AppData.Instance.Categories.Values)
                 {
                     if (c.BookID == book.BookID)
@@ -370,12 +399,14 @@ namespace MoneyTrackApp.Controls
             _categoryColumn.ValueMember = "Id";
             _categoryColumn.DataSource = list;
 
-            // ★ 存在しないカテゴリID をクリア
             for (int r = 0; r < Grid.Rows.Count; r++)
             {
                 var row = Grid.Rows[r];
                 var val = row.Cells[ColCategory].Value;
-                if (val == null) continue;
+                if (val == null)
+                {
+                    continue;
+                }
 
                 int cid;
                 if (!int.TryParse(val.ToString(), out cid))
@@ -394,6 +425,13 @@ namespace MoneyTrackApp.Controls
             Grid.Invalidate();
         }
 
+        #endregion
+
+        #region 形式チェック
+
+        /// <summary>
+        /// yyyyMM 形式のチェック。
+        /// </summary>
         private static bool ValidateYmFormat(string text)
         {
             if (string.IsNullOrWhiteSpace(text))
@@ -428,6 +466,13 @@ namespace MoneyTrackApp.Controls
             return true;
         }
 
+        #endregion
+
+        #region AppData 読込・反映
+
+        /// <summary>
+        /// AppData からデータを読み込み、グリッドへ反映する。
+        /// </summary>
         public void LoadFromAppData()
         {
             _fixedAmounts.Clear();
@@ -442,8 +487,7 @@ namespace MoneyTrackApp.Controls
             RefreshCategoryDataSource();
 
             List<FixedAmountRec> list = new List<FixedAmountRec>();
-            int i;
-            for (i = 0; i < book.FixedAmounts.Count; i++)
+            for (int i = 0; i < book.FixedAmounts.Count; i++)
             {
                 list.Add(book.FixedAmounts[i].Clone());
             }
@@ -451,7 +495,7 @@ namespace MoneyTrackApp.Controls
             _fixedAmounts.AddRange(list);
 
             OriginalSnapshot = new List<FixedAmountRec>();
-            for (i = 0; i < _fixedAmounts.Count; i++)
+            for (int i = 0; i < _fixedAmounts.Count; i++)
             {
                 OriginalSnapshot.Add(_fixedAmounts[i].Clone());
             }
@@ -459,6 +503,9 @@ namespace MoneyTrackApp.Controls
             RefreshGrid();
         }
 
+        /// <summary>
+        /// グリッドへデータを再描画する。
+        /// </summary>
         private void RefreshGrid()
         {
             _isInternalUpdate = true;
@@ -468,8 +515,7 @@ namespace MoneyTrackApp.Controls
                 {
                     Grid.Rows.Clear();
 
-                    int i;
-                    for (i = 0; i < _fixedAmounts.Count; i++)
+                    for (int i = 0; i < _fixedAmounts.Count; i++)
                     {
                         FixedAmountRec r = _fixedAmounts[i];
 
@@ -477,6 +523,7 @@ namespace MoneyTrackApp.Controls
                         DataGridViewRow row = Grid.Rows[idx];
 
                         row.Tag = r;
+
                         row.Cells[ColCategory].Value = r.CategoryId;
                         row.Cells[ColStartYm].Value =
                             r.StartYearMonth > 0 ? r.StartYearMonth.ToString() : string.Empty;
@@ -502,6 +549,13 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        #endregion
+
+        #region 行追加・削除
+
+        /// <summary>
+        /// 行を追加する。
+        /// </summary>
         public void AddRow()
         {
             BookRec book = AppData.Instance.CurrentBook;
@@ -545,7 +599,8 @@ namespace MoneyTrackApp.Controls
                 row.Tag = rec;
                 row.Cells[ColCategory].Value = rec.CategoryId;
                 row.Cells[ColStartYm].Value = rec.StartYearMonth.ToString();
-                row.Cells[ColEndYm].Value = rec.EndYearMonth.HasValue ? rec.EndYearMonth.Value.ToString() : string.Empty;
+                row.Cells[ColEndYm].Value =
+                    rec.EndYearMonth.HasValue ? rec.EndYearMonth.Value.ToString() : string.Empty;
                 row.Cells[ColDay].Value = rec.DayOfMonth.ToString();
                 row.Cells[ColItemName].Value = rec.ItemName;
                 row.Cells[ColPaymentMethod].Value = rec.PaymentMethod;
@@ -560,6 +615,9 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        /// <summary>
+        /// 選択行を削除する。
+        /// </summary>
         public void DeleteSelected()
         {
             if (Grid.CurrentRow == null)
@@ -586,6 +644,13 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        #endregion
+
+        #region 差分チェック
+
+        /// <summary>
+        /// 初期値と比較し、変更があるか判定する。
+        /// </summary>
         public bool HasChanged()
         {
             if (_fixedAmounts.Count != OriginalSnapshot.Count)
@@ -593,8 +658,7 @@ namespace MoneyTrackApp.Controls
                 return true;
             }
 
-            int i;
-            for (i = 0; i < _fixedAmounts.Count; i++)
+            for (int i = 0; i < _fixedAmounts.Count; i++)
             {
                 if (!IsSame(_fixedAmounts[i], OriginalSnapshot[i]))
                 {
@@ -605,6 +669,9 @@ namespace MoneyTrackApp.Controls
             return false;
         }
 
+        /// <summary>
+        /// 2つの固定金額定義が同一か判定する。
+        /// </summary>
         private static bool IsSame(FixedAmountRec a, FixedAmountRec b)
         {
             if (a == null && b == null)
@@ -665,6 +732,13 @@ namespace MoneyTrackApp.Controls
             return true;
         }
 
+        #endregion
+
+        #region ID 生成
+
+        /// <summary>
+        /// 新しい一時IDを取得する。
+        /// </summary>
         private int GetNewTempId()
         {
             if (_fixedAmounts.Count == 0)
@@ -673,8 +747,7 @@ namespace MoneyTrackApp.Controls
             }
 
             int min = _fixedAmounts[0].Id;
-            int i;
-            for (i = 1; i < _fixedAmounts.Count; i++)
+            for (int i = 1; i < _fixedAmounts.Count; i++)
             {
                 if (_fixedAmounts[i].Id < min)
                 {
@@ -690,19 +763,14 @@ namespace MoneyTrackApp.Controls
             return min - 1;
         }
 
+        #endregion
+
+        #region 保存処理
+
         /// <summary>
-        /// 画面の内容を AppData.CurrentBook.FixedAmounts と、
-        /// 対応する取引へ反映する。
-        /// 区分IDが負値の場合は、AppData の ID 変換表を使用して実IDに更新する。
-        /// oldDefs と newDefs の差分は BookRec.RebuildFixedAmountTransactions
-        /// にて「全削除＋全再生成」で処理する。
+        /// 入力内容を AppData に反映し、対応する取引を再生成する。
         /// </summary>
-        /// <summary>
-        /// 画面の内容を AppData.CurrentBook.FixedAmounts と、
-        /// 対応する取引へ反映する。
-        /// oldDefs と newDefs の差分は BookRec.RebuildFixedAmountTransactions
-        /// にて「全削除＋全再生成」で処理する。
-        /// </summary>
+        /// <param name="errorMessage">エラーメッセージ</param>
         public bool ApplyToAppDataAndRebuildTransactions(out string errorMessage)
         {
             errorMessage = null;
@@ -713,57 +781,49 @@ namespace MoneyTrackApp.Controls
                 return true;
             }
 
-            // 入力チェック
             if (!ValidateAllRows(out errorMessage))
             {
                 return false;
             }
 
-            // 保存前の定義（クローン）
             List<FixedAmountRec> oldDefs = new List<FixedAmountRec>();
             foreach (var x in OriginalSnapshot)
             {
                 oldDefs.Add(x.Clone());
             }
 
-            // 新しい定義（クローン）
             List<FixedAmountRec> newDefs = new List<FixedAmountRec>();
             foreach (var x in _fixedAmounts)
             {
                 newDefs.Add(x.Clone());
             }
 
-            // AppData に反映
             book.FixedAmounts.Clear();
             foreach (var r in newDefs)
             {
                 book.FixedAmounts.Add(r.Clone());
             }
 
-            // トランザクション再生成
             book.RebuildFixedAmountTransactions(oldDefs, newDefs);
 
             return true;
         }
 
+        #endregion
+
+        #region 入力検証
+
         /// <summary>
-        /// 全行の入力を検証する。
-        /// ・カテゴリ必須
-        /// ・開始年月必須 yyyyMM
-        /// ・終了年月は空 or yyyyMM かつ 開始以上
-        /// ・日付 1～31
-        /// ・金額 数値
-        /// ・期間内すべての月で日付が存在するか（29,30,31 のチェック）
-        /// ・収入カテゴリの場合、支払方法は「現金」のみ許可
+        /// 全行を検証する。
         /// </summary>
+        /// <param name="errorMessage">エラーメッセージ</param>
         public bool ValidateAllRows(out string errorMessage)
         {
             errorMessage = null;
 
-            int rowNo = 0;
             foreach (DataGridViewRow row in Grid.Rows)
             {
-                rowNo = row.Index + 1;
+                int rowNo = row.Index + 1;
 
                 string cat = Convert.ToString(row.Cells[ColCategory].Value);
                 string start = Convert.ToString(row.Cells[ColStartYm].Value);
@@ -835,7 +895,6 @@ namespace MoneyTrackApp.Controls
                     return false;
                 }
 
-                // 収入カテゴリの場合、支払方法チェック（現金のみ許可）
                 CategoryRec catRec;
                 if (AppData.Instance.Categories.TryGetValue(categoryId, out catRec))
                 {
@@ -878,6 +937,9 @@ namespace MoneyTrackApp.Controls
             return true;
         }
 
+        /// <summary>
+        /// yyyyMM 表記の年月に対して加算した年月を返す。
+        /// </summary>
         private static int AddMonth(int yearMonth, int add)
         {
             int year = yearMonth / 100;
@@ -898,5 +960,7 @@ namespace MoneyTrackApp.Controls
 
             return year * 100 + month;
         }
+
+        #endregion
     }
 }

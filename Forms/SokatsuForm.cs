@@ -11,22 +11,30 @@ using static MoneyTrack.Models.TransactionRec;
 namespace MoneyTrack.Forms
 {
     /// <summary>
-    /// 家計データの集計・表示を行うメインフォーム
+    /// 家計データの集計・表示を行うメインフォーム。
     /// </summary>
     public partial class SokatsuForm : Form
     {
+        #region Fields
+
         /// <summary>
-        /// 取引一覧グリッド
+        /// 取引一覧グリッド。
         /// </summary>
         private TransactionGrid TransactionGrid;
 
         /// <summary>
-        /// 年月コンボ変更中かどうか（RowEdited からは触らないためのフラグ）
+        /// 年月ピッカー変更中かどうかを示すフラグ。
+        /// RowEdited 側での再入を防ぐために使用する。
         /// </summary>
         private bool _isChangingMonthByPicker = false;
 
+        #endregion
+
+        #region Constructor / Initialize
+
         /// <summary>
-        /// フォーム初期化
+        /// コンストラクタ。
+        /// 当月で初期化し、グリッドとイベントを設定したうえで画面全体を更新する。
         /// </summary>
         public SokatsuForm()
         {
@@ -38,7 +46,7 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 取引グリッドをパネルに配置する
+        /// 取引グリッドをパネルに配置する。
         /// </summary>
         private void InitializeTransactionGrid()
         {
@@ -48,12 +56,13 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// フォーム内のイベントを登録する
+        /// フォーム内の各種イベントを登録する。
         /// </summary>
         private void RegisterEvents()
         {
             dtpThisMonth.ValueChanged += (s, e) =>
             {
+                // 全月表示中は年月変更を無視する
                 if (AppState.Instance.IsDisplayAllMonth)
                 {
                     return;
@@ -73,20 +82,26 @@ namespace MoneyTrack.Forms
             TransactionGrid.RowEdited += OnTransactionRowEdited;
         }
 
+        #endregion
+
+        #region Event Handlers
+
         /// <summary>
-        /// 行編集完了時の処理
+        /// 行編集完了時の処理。
+        /// 編集された取引の年月に応じて月表示を切り替え、月次集計を更新する。
         /// </summary>
-        /// <summary>
-        /// 行編集完了時の処理
-        /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">編集された行情報。</param>
         private void OnTransactionRowEdited(object sender, TransactionRowEventArgs e)
         {
+            // 全月表示中は月を動かさず、集計のみ更新する
             if (AppState.Instance.IsDisplayAllMonth)
             {
                 BeginInvoke(new Action(UpdateMonthlySummary));
                 return;
             }
 
+            // 年月ピッカー変更中に発火した場合も再読み込みのみ行う
             if (_isChangingMonthByPicker)
             {
                 BeginInvoke(new Action(UpdateMonthlySummary));
@@ -95,30 +110,34 @@ namespace MoneyTrack.Forms
 
             var rec = e.Data;
 
-            // 月が変わったときだけ、画面を移動
+            // 編集された取引の年月と、現在表示中の年月を比較する
             int editedYm = rec.Date.Year * 100 + rec.Date.Month;
             int currentYm = AppState.Instance.CurrentMonth.Year * 100 + AppState.Instance.CurrentMonth.Month;
 
             if (editedYm != currentYm)
             {
+                // 月が変わった場合は表示中の月も編集後の月に合わせて再読み込みする
                 BeginInvoke(new Action(() =>
                 {
                     dtpThisMonth.Value = rec.Date;
                     AppState.Instance.CurrentMonth = rec.Date;
 
-                    LoadGridFromAppData();   // ← 月が変わった場合のみリロード
+                    LoadGridFromAppData();   // 月が変わった場合のみグリッドをリロードする
                     UpdateMonthlySummary();
                 }));
                 return;
             }
 
-            // 同じ月なら Grid の再読み込みは絶対にしない！
+            // 同じ月であればグリッドはリロードせず、集計だけ更新する
             BeginInvoke(new Action(UpdateMonthlySummary));
         }
 
         /// <summary>
-        /// ボタンとメニューの共通クリック処理
+        /// ボタンおよびメニューの共通クリック処理。
+        /// sender の Name に応じて対応する処理を呼び出す。
         /// </summary>
+        /// <param name="sender">クリックされたボタンまたはメニュー。</param>
+        /// <param name="e">イベント引数。</param>
         private void ControlButtonClick(object sender, EventArgs e)
         {
             string name = string.Empty;
@@ -167,8 +186,8 @@ namespace MoneyTrack.Forms
                     break;
                 case "btnClose":
                 case "MnuClose":
-                     this.Close();
-                     break;
+                    this.Close();
+                    break;
                 case "btnPayThisMonth":
                     PayThisMonth();
                     break;
@@ -176,7 +195,25 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 取引データの保存処理
+        /// フォームクローズ前の処理。
+        /// 閉じてよいかどうかを確認し、必要に応じてキャンセルする。
+        /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">フォームクローズイベント引数。</param>
+        private void SokatsuForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!CloseSokatsuForm())
+            {
+                e.Cancel = true;
+            }
+        }
+
+        #endregion
+
+        #region Commands (Save / Open Forms / Pay)
+
+        /// <summary>
+        /// 取引データを DB に保存する。
         /// </summary>
         private void Save()
         {
@@ -195,7 +232,7 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 設定画面を開き、必要に応じて再読み込みする
+        /// 設定画面を開き、OK の場合はカテゴリを再読み込みして画面を更新する。
         /// </summary>
         private void OpenSetting()
         {
@@ -213,7 +250,7 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 収入入力画面を開き、更新があれば再読み込みする
+        /// 収入入力画面を開き、OK の場合はデータを再読み込みして画面を更新する。
         /// </summary>
         private void OpenIncomeForm()
         {
@@ -231,7 +268,7 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// ダッシュボード画面を開く
+        /// ダッシュボード画面をモーダルで開く。
         /// </summary>
         private void OpenDashboard()
         {
@@ -243,11 +280,11 @@ namespace MoneyTrack.Forms
 
         /// <summary>
         /// クイック入力画面を開く。
-        /// 登録された取引は今日の日付になるため、画面側も今日の月に移動して再読み込みする。
+        /// 新規登録された取引は今日の日付になるため、表示月も今日の月に合わせて再描画する。
         /// </summary>
         private void OpenQuickInput()
         {
-            // 支出カテゴリが存在しない場合はエラーを表示して開かせない
+            // 支出カテゴリが存在しない場合はクイック入力を開かない
             var hasCategory = AppData.Instance.Categories.Values
                 .Any(x => x.Type == TransactionRec.TransactionType.Expense);
 
@@ -277,12 +314,13 @@ namespace MoneyTrack.Forms
 
         /// <summary>
         /// 今月のクレジットカード支払分をすべて現金に変更し、保存する。
+        /// 全月表示中は処理を行わない。
         /// </summary>
         private void PayThisMonth()
         {
             if (AppState.Instance.IsDisplayAllMonth)
             {
-                // 全期間表示中は支払不可
+                // 全期間表示中は支払処理を行わない
                 return;
             }
 
@@ -303,6 +341,7 @@ namespace MoneyTrack.Forms
             bool changed = false;
             DateTime now = DateTime.Now;
 
+            // 今月のクレジットカード支払を現金に変更
             foreach (var t in month.Transactions)
             {
                 if (t.IsDeleted)
@@ -347,17 +386,18 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 全月表示モードの切り替え処理
+        /// 全月表示モードの切り替えを行う。
+        /// チェック状態に応じて年月ピッカーの有効／無効を切り替える。
         /// </summary>
         private void ToggleShowAll()
         {
-            TransactionRec last = TransactionGrid?.CommitCurrentRow();
             bool showAll = MnuShowAllTransactions.Checked;
 
             AppState.Instance.IsDisplayAllMonth = showAll;
             dtpThisMonth.Enabled = !showAll;
             btnPayThisMonth.Enabled = !showAll;
 
+            // 全月表示から当月表示に戻る場合は表示月を「今月」に戻す
             if (!showAll)
             {
                 AppState.Instance.CurrentMonth = DateTime.Today;
@@ -369,7 +409,8 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// ツールバーの支出削除ボタン押下時
+        /// ツールバーの支出削除ボタンクリック時の処理。
+        /// 行削除に成功した場合は月次集計を更新する。
         /// </summary>
         private void DeleteTransaction()
         {
@@ -387,9 +428,10 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// SokatsuForm を閉じる前の確認処理。
-        /// 変更があれば保存確認をする。実際の Close はここで行わない。
+        /// フォームを閉じる前に変更の有無を確認し、必要に応じて保存確認を行う。
+        /// 実際の Close 呼び出しはここでは行わない。
         /// </summary>
+        /// <returns>閉じてよい場合は true、閉じる処理を中止する場合は false。</returns>
         private bool CloseSokatsuForm()
         {
             bool hasChange = false;
@@ -397,6 +439,7 @@ namespace MoneyTrack.Forms
             var book = AppData.Instance.CurrentBook;
             if (book != null)
             {
+                // いずれかの月で編集または削除フラグが立っていれば変更ありとみなす
                 foreach (var m in book.GetAllMonths())
                 {
                     foreach (var t in m.Transactions)
@@ -411,13 +454,13 @@ namespace MoneyTrack.Forms
                 }
             }
 
-            // Không có thay đổi → cho phép đóng
+            // 変更がない場合はそのまま閉じる
             if (!hasChange)
             {
                 return true;
             }
 
-            // Có thay đổi → hỏi lưu
+            // 変更がある場合は保存するかどうかを確認する
             var result = MessageBox.Show(
                 "変更があります。保存しますか？",
                 "確認",
@@ -426,14 +469,16 @@ namespace MoneyTrack.Forms
 
             if (result == DialogResult.Cancel)
             {
-                return false; // hủy đóng
+                // キャンセルの場合は閉じる処理を中止
+                return false;
             }
 
             if (result == DialogResult.Yes)
             {
                 try
                 {
-                    Save(); // gọi Save y như nút Save
+                    // Save ボタンと同じ処理を呼び出す
+                    Save();
                 }
                 catch (Exception ex)
                 {
@@ -445,23 +490,19 @@ namespace MoneyTrack.Forms
                 }
             }
 
-            // Yes hoặc No đều cho phép đóng
+            // Yes または No の場合は閉じることを許可する
             return true;
         }
 
-        private void SokatsuForm_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (!CloseSokatsuForm())
-            {
-                e.Cancel = true;
-            }
-        }
+        #endregion
+
+        #region Filter Helpers
 
         /// <summary>
         /// フィルタ処理の基準となる取引一覧を取得する。
-        /// 全月表示か当月表示かに応じて AppData から取得する。
-        /// Expense のみ対象とする。
+        /// 全月表示か当月表示かに応じて AppData から支出取引のみを取得する。
         /// </summary>
+        /// <returns>フィルタのベースとする取引一覧。</returns>
         private List<TransactionRec> GetBaseList()
         {
             var book = AppData.Instance.CurrentBook;
@@ -495,7 +536,7 @@ namespace MoneyTrack.Forms
 
         /// <summary>
         /// 画面の検索条件に基づいて取引一覧をフィルタし、
-        /// TransactionGrid へ表示する。
+        /// 結果を TransactionGrid に表示する。
         /// </summary>
         private void ApplyFilter()
         {
@@ -528,7 +569,7 @@ namespace MoneyTrack.Forms
             DateTime end = dtpEndDay.Value.Date;
             if (end < start)
             {
-                // 万が一、終了日の方が前になっていたら入れ替える
+                // 終了日の方が開始日より前になっていた場合は入れ替える
                 var tmp = start;
                 start = end;
                 end = tmp;
@@ -573,19 +614,25 @@ namespace MoneyTrack.Forms
 
         /// <summary>
         /// 検索条件を解除し、通常表示へ戻す。
+        /// カテゴリも再読み込みする。
         /// </summary>
         private void ClearFilter()
         {
             RefreshAll(true);
         }
 
+        #endregion
+
+        #region Refresh / Summary
+
         /// <summary>
-        /// 画面全体を更新する
+        /// 画面全体を更新する。
+        /// 必要に応じてカテゴリ一覧も再読み込みする。
         /// </summary>
+        /// <param name="reloadCategories">カテゴリを再読み込みする場合は true。</param>
         private void RefreshAll(bool reloadCategories = false)
         {
-            TransactionGrid?.CommitCurrentRow();
-
+            // 全月表示でない場合は、現在月をピッカーの値に合わせる
             if (!AppState.Instance.IsDisplayAllMonth)
             {
                 AppState.Instance.CurrentMonth = dtpThisMonth.Value;
@@ -605,7 +652,8 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// AppData の内容をグリッドへ反映する
+        /// AppData の内容を取引グリッドに反映する。
+        /// カテゴリ列も最新の内容に更新する。
         /// </summary>
         private void LoadGridFromAppData()
         {
@@ -614,7 +662,7 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 支出カテゴリをチェック付きコンボへ読み込む
+        /// 支出カテゴリをチェック付きコンボボックスに読み込む。
         /// </summary>
         private void LoadExpenseCategories()
         {
@@ -626,7 +674,8 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 今月の収入・支出・負債・貯金を計算して画面に反映する。
+        /// 今月の収入・支出・負債・貯金を計算し、画面に反映する。
+        /// 全月表示中や月データが存在しない場合はクリアする。
         /// </summary>
         private void UpdateMonthlySummary()
         {
@@ -665,6 +714,7 @@ namespace MoneyTrack.Forms
             decimal expense = 0;
             decimal debt = 0;
 
+            // 当月トランザクションから収入・支出・負債を集計
             foreach (var t in month.Transactions)
             {
                 if (t.IsDeleted) continue;
@@ -691,5 +741,7 @@ namespace MoneyTrack.Forms
             txtDebt.Text = debt.ToString();
             txtSavings.Text = savings.ToString();
         }
+
+        #endregion
     }
 }

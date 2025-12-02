@@ -1,65 +1,75 @@
-﻿using MoneyTrack.Forms;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace MoneyTrack.Models
 {
     /// <summary>
     /// アプリ全体のデータを保持・管理するシングルトン。
-    /// 各ブック、月、カテゴリなどの情報をメモリ上にキャッシュする。
+    /// ブック・カテゴリ・現在選択中のブックなどをメモリ上にキャッシュする。
     /// </summary>
     public sealed class AppData
     {
-        // --- Singleton本体 ---
-        private static readonly Lazy<AppData> _instance =
-            new Lazy<AppData>(() => new AppData());
+        #region シングルトン実装
 
         /// <summary>
-        /// インスタンスを取得します。
+        /// AppData シングルトンのインスタンスを遅延初期化するためのフィールド。
         /// </summary>
+        private static readonly Lazy<AppData> _instance = new Lazy<AppData>(() => new AppData());
+
+        /// <summary>
+        /// AppData シングルトンインスタンスを取得する。
+        /// </summary>
+        /// <returns>AppData の唯一のインスタンス。</returns>
         public static AppData Instance
         {
             get { return _instance.Value; }
         }
 
-        // --- コンストラクタ（外部からの生成禁止）---
+        /// <summary>
+        /// 外部からのインスタンス生成を禁止するためのプライベートコンストラクタ。
+        /// ブック一覧・カテゴリ一覧を初期化する。
+        /// </summary>
         private AppData()
         {
             this.Books = new List<BookRec>();
             this.Categories = new Dictionary<int, CategoryRec>();
         }
 
-        // --- プロパティ ---
+        #endregion
+
+        #region プロパティ
 
         /// <summary>
-        /// ブック一覧。
+        /// 登録されているブック一覧。
+        /// 各ブックはそれぞれ独立した家計簿を表す。
         /// </summary>
         public List<BookRec> Books { get; private set; }
 
         /// <summary>
         /// カテゴリ一覧。
+        /// キーはカテゴリID、値はカテゴリ情報。
         /// </summary>
         public Dictionary<int, CategoryRec> Categories { get; private set; }
 
         /// <summary>
         /// 現在アクティブなブック。
+        /// 画面表示や各種処理の対象となるブックを指す。
         /// </summary>
         public BookRec CurrentBook { get; set; }
 
+        #endregion
+
+        #region 公開メソッド
+
         /// <summary>
-        /// すべてのデータをクリア。
-        /// （ログアウトや再読み込み時に使用）
+        /// ブック一覧を指定されたリストで置き換える。
         /// </summary>
-        public void ClearAll()
-        {
-            this.Books.Clear();
-            this.Categories.Clear();
-            this.CurrentBook = null;
-        }
+        /// <param name="books">新しく設定するブック一覧。</param>
         public void SetBooks(List<BookRec> books)
         {
             this.Books = books;
         }
+
+        #endregion
     }
 }

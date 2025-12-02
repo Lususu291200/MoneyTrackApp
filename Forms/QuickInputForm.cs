@@ -8,14 +8,24 @@ using System.Windows.Forms;
 namespace MoneyTrack.Forms
 {
     /// <summary>
-    /// 金額を素早く入力し、支出取引を登録するためのフォーム
+    /// 金額を素早く入力し、支出取引を登録するためのフォーム。
     /// </summary>
     public partial class QuickInputForm : Form
     {
+        #region Fields
+
         private decimal currentAmount;
         private Stack<decimal> undoStack;
         private Stack<decimal> redoStack;
 
+        #endregion
+
+        #region Constructor
+
+        /// <summary>
+        /// コンストラクタ。
+        /// フォームの初期化とロジック初期化を行う。
+        /// </summary>
         public QuickInputForm()
         {
             InitializeComponent();
@@ -25,8 +35,13 @@ namespace MoneyTrack.Forms
             this.Shown += (s, e) => ResetState();
         }
 
+        #endregion
+
+        #region Initialization
+
         /// <summary>
-        /// フォーム読み込み時に必要な初期化を行う
+        /// フォーム読み込み時に必要なロジックの初期化を行う。
+        /// 金額やスタック、カテゴリ、各種ボタンの状態を初期化する。
         /// </summary>
         private void InitializeLogic()
         {
@@ -47,7 +62,8 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// フォームを開くたびに状態を完全初期化する
+        /// フォームを開くたびに状態を完全に初期化する。
+        /// 金額とスタックをリセットし、カテゴリと支払方法を初期状態に戻す。
         /// </summary>
         private void ResetState()
         {
@@ -64,7 +80,8 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// カテゴリ一覧を読み込み、先頭を選択状態にする
+        /// カテゴリ一覧を読み込み、支出カテゴリのみをコンボボックスに設定する。
+        /// 先頭のカテゴリを選択状態にする。
         /// </summary>
         private void LoadCategories()
         {
@@ -88,7 +105,7 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// 金額ボタンと各種ボタンのイベント設定
+        /// 金額ボタンおよび各種ボタンのクリックイベントを登録する。
         /// </summary>
         private void RegisterButtonEvents()
         {
@@ -110,9 +127,15 @@ namespace MoneyTrack.Forms
             btnCancel.Click += (s, e) => Cancel();
         }
 
+        #endregion
+
+        #region Private Methods
+
         /// <summary>
-        /// 金額変更ボタンの内容を解析して加算または減算を実行する
+        /// 金額変更ボタンの表示テキストを解析し、金額の加算または減算を行う。
+        /// Undo/Redo スタックも更新する。
         /// </summary>
+        /// <param name="text">ボタンに表示されている文字列。</param>
         private void ApplyMoneyChange(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -137,7 +160,8 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// Undo処理
+        /// Undo 処理を行う。
+        /// 直前の金額状態に戻し、Redo 用のスタックを更新する。
         /// </summary>
         private void UndoAmount()
         {
@@ -151,7 +175,8 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// Redo処理
+        /// Redo 処理を行う。
+        /// Undo で戻した金額状態を再適用する。
         /// </summary>
         private void RedoAmount()
         {
@@ -165,7 +190,7 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// UndoとRedoのボタンの活性状態を更新する
+        /// Undo および Redo ボタンの活性状態を現在のスタック状況に応じて更新する。
         /// </summary>
         private void UpdateUndoRedoState()
         {
@@ -174,8 +199,9 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// OKボタン押下時の処理
-        /// 取引データをAppDataに追加し、画面を閉じる
+        /// OK ボタン押下時の処理。
+        /// 現在の金額と選択中カテゴリ・支払方法に基づき支出取引を作成し、AppData に追加する。
+        /// 処理が成功した場合はダイアログを確定して閉じる。
         /// </summary>
         private void Confirm()
         {
@@ -228,12 +254,15 @@ namespace MoneyTrack.Forms
         }
 
         /// <summary>
-        /// キャンセル押下時は何もせず画面を閉じる
+        /// キャンセルボタン押下時の処理。
+        /// 取引を登録せずにダイアログを閉じる。
         /// </summary>
         private void Cancel()
         {
             DialogResult = DialogResult.Cancel;
             Close();
         }
+
+        #endregion
     }
 }

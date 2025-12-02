@@ -38,6 +38,7 @@
             this.lblPayMethod = new System.Windows.Forms.Label();
             this.chkPayCredit = new System.Windows.Forms.CheckBox();
             this.chkPayCash = new System.Windows.Forms.CheckBox();
+            this.ccbCategories = new CheckedComboBox();
             this.btnFind = new System.Windows.Forms.Button();
             this.dtpEndDay = new System.Windows.Forms.DateTimePicker();
             this.lblEndDay = new System.Windows.Forms.Label();
@@ -94,7 +95,6 @@
             this.btnSetting = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.btnClose = new System.Windows.Forms.ToolStripButton();
-            this.ccbCategories = new CheckedComboBox();
             this.toolStripContainer1.ContentPanel.SuspendLayout();
             this.toolStripContainer1.TopToolStripPanel.SuspendLayout();
             this.toolStripContainer1.SuspendLayout();
@@ -233,6 +233,16 @@
             this.chkPayCash.TabIndex = 59;
             this.chkPayCash.Text = "現金";
             this.chkPayCash.UseVisualStyleBackColor = true;
+            // 
+            // ccbCategories
+            // 
+            this.ccbCategories.DropDownHeight = 1;
+            this.ccbCategories.FormattingEnabled = true;
+            this.ccbCategories.IntegralHeight = false;
+            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
+            this.ccbCategories.Name = "ccbCategories";
+            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
+            this.ccbCategories.TabIndex = 58;
             // 
             // btnFind
             // 
@@ -584,14 +594,14 @@
             // MnuSave
             // 
             this.MnuSave.Name = "MnuSave";
-            this.MnuSave.Size = new System.Drawing.Size(180, 22);
+            this.MnuSave.Size = new System.Drawing.Size(168, 22);
             this.MnuSave.Text = "上書き保存（S）";
             this.MnuSave.Click += new System.EventHandler(this.ControlButtonClick);
             // 
             // MnuClose
             // 
             this.MnuClose.Name = "MnuClose";
-            this.MnuClose.Size = new System.Drawing.Size(180, 22);
+            this.MnuClose.Size = new System.Drawing.Size(168, 22);
             this.MnuClose.Text = "閉じる（X）";
             this.MnuClose.Click += new System.EventHandler(this.ControlButtonClick);
             // 
@@ -607,7 +617,7 @@
             // 
             this.MnuShowAllTransactions.CheckOnClick = true;
             this.MnuShowAllTransactions.Name = "MnuShowAllTransactions";
-            this.MnuShowAllTransactions.Size = new System.Drawing.Size(180, 22);
+            this.MnuShowAllTransactions.Size = new System.Drawing.Size(173, 22);
             this.MnuShowAllTransactions.Text = "全期間表示（A）";
             this.MnuShowAllTransactions.Click += new System.EventHandler(this.ControlButtonClick);
             // 
@@ -790,16 +800,6 @@
             this.btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.btnClose.Click += new System.EventHandler(this.ControlButtonClick);
             // 
-            // ccbCategories
-            // 
-            this.ccbCategories.DropDownHeight = 1;
-            this.ccbCategories.FormattingEnabled = true;
-            this.ccbCategories.IntegralHeight = false;
-            this.ccbCategories.Location = new System.Drawing.Point(9, 107);
-            this.ccbCategories.Name = "ccbCategories";
-            this.ccbCategories.Size = new System.Drawing.Size(511, 20);
-            this.ccbCategories.TabIndex = 58;
-            // 
             // SokatsuForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -813,6 +813,7 @@
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "SokatsuForm";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "MoneyTrack";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.SokatsuForm_FormClosing);
             this.toolStripContainer1.ContentPanel.ResumeLayout(false);

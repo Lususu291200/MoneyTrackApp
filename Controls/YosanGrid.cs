@@ -7,99 +7,131 @@ using MoneyTrack.Models;
 namespace MoneyTrackApp.Controls
 {
     /// <summary>
-    /// 予算設定用のグリッド。
-    /// 繰返設定・年月チェック・入力検証を行い、
-    /// ApplyToAppData 実行時に AppData.CurrentBook の
-    /// ・RecurringBudgets（繰返予算定義）
-    /// ・各 MonthRec.Budgets（単月予算）
-    /// へ反映する。
+    /// 予算設定グリッドクラス。
+    /// 繰返予算と単月予算の編集を行い、ApplyToAppData 実行時に Book の予算情報へ反映する。
     /// </summary>
     public sealed class YosanGrid : BaseGridControl
     {
-        /// <summary>列名：繰り返しフラグ</summary>
+        #region 定数・フィールド
+
+        /// <summary>
+        /// 繰返フラグ列の列名。
+        /// </summary>
         private const string ColRecurring = "IsRecurring";
 
-        /// <summary>列名：カテゴリID</summary>
+        /// <summary>
+        /// カテゴリID列の列名。
+        /// </summary>
         private const string ColCategory = "CategoryId";
 
-        /// <summary>列名：開始年月</summary>
+        /// <summary>
+        /// 開始年月列の列名。
+        /// </summary>
         private const string ColStartYm = "StartYearMonth";
 
-        /// <summary>列名：終了年月</summary>
+        /// <summary>
+        /// 終了年月列の列名。
+        /// </summary>
         private const string ColEndYm = "EndYearMonth";
 
-        /// <summary>列名：上限金額</summary>
+        /// <summary>
+        /// 上限金額列の列名。
+        /// </summary>
         private const string ColLimit = "LimitAmount";
 
         /// <summary>
-        /// 編集用予算データ（画面専用）
-        /// ・繰返行：RecurringBudgets の定義
-        /// ・単月行：各月の BudgetRec から変換した「期間定義」
+        /// 編集用の予算定義リスト。
+        /// 繰返行と単月行の両方を保持する。
         /// </summary>
         private readonly List<RecurringBudgetRec> _budgets = new List<RecurringBudgetRec>();
 
-        /// <summary>変更検出用のスナップショット</summary>
+        /// <summary>
+        /// 初期状態のスナップショット。
+        /// HasChanged 判定に使用する。
+        /// </summary>
         public List<RecurringBudgetRec> OriginalBudgetsSnapshot = new List<RecurringBudgetRec>();
 
-        /// <summary>内部更新フラグ（イベント再入防止）</summary>
+        /// <summary>
+        /// 内部更新中フラグ。
+        /// イベントハンドラの多重処理を防止する。
+        /// </summary>
         private bool _isInternalUpdate = false;
 
-        /// <summary>カテゴリ設定グリッド（カテゴリ一覧の元データ）</summary>
+        /// <summary>
+        /// カテゴリ設定グリッドへの参照。
+        /// 編集中カテゴリ一覧の取得に使用する。
+        /// </summary>
         private CategoryGrid _categoryGrid;
 
-        /// <summary>カテゴリ列（DataSource 差し替え用）</summary>
+        /// <summary>
+        /// カテゴリ列オブジェクト。
+        /// DataSource の差し替えに使用する。
+        /// </summary>
         private DataGridViewComboBoxColumn _categoryColumn;
 
+        #endregion
+
+        #region グリッド初期化
+
         /// <summary>
-        /// グリッド基本設定。
+        /// グリッドの基本設定を行う。
         /// </summary>
+        /// <returns>なし。</returns>
         protected override void InitializeGrid()
         {
             Grid.AllowUserToAddRows = false;
             Grid.MultiSelect = false;
             Grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
-
             Grid.RowHeadersVisible = true;
             Grid.RowHeadersWidth = 30;
-
             Grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
         }
 
         /// <summary>
-        /// 列構成を初期化する。
+        /// グリッド列の構成を初期化する。
         /// </summary>
         protected override void InitializeColumns()
         {
             Grid.Columns.Clear();
 
-            DataGridViewCheckBoxColumn recurringCol = new DataGridViewCheckBoxColumn();
-            recurringCol.Name = ColRecurring;
-            recurringCol.HeaderText = "繰返";
-            recurringCol.Width = 40;
+            DataGridViewCheckBoxColumn recurringCol = new DataGridViewCheckBoxColumn
+            {
+                Name = ColRecurring,
+                HeaderText = "繰返",
+                Width = 40
+            };
 
-            _categoryColumn = new DataGridViewComboBoxColumn();
-            _categoryColumn.Name = ColCategory;
-            _categoryColumn.HeaderText = "カテゴリ";
-            _categoryColumn.Width = 150;
-            _categoryColumn.DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing;
-            _categoryColumn.DisplayMember = "Name";
-            _categoryColumn.ValueMember = "Id";
-            _categoryColumn.DataSource = new List<CategoryRec>();
+            _categoryColumn = new DataGridViewComboBoxColumn
+            {
+                Name = ColCategory,
+                HeaderText = "カテゴリ",
+                Width = 150,
+                DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing,
+                DisplayMember = "Name",
+                ValueMember = "Id",
+                DataSource = new List<CategoryRec>()
+            };
 
-            DataGridViewTextBoxColumn startCol = new DataGridViewTextBoxColumn();
-            startCol.Name = ColStartYm;
-            startCol.HeaderText = "開始";
-            startCol.Width = 80;
+            DataGridViewTextBoxColumn startCol = new DataGridViewTextBoxColumn
+            {
+                Name = ColStartYm,
+                HeaderText = "開始",
+                Width = 80
+            };
 
-            DataGridViewTextBoxColumn endCol = new DataGridViewTextBoxColumn();
-            endCol.Name = ColEndYm;
-            endCol.HeaderText = "終了";
-            endCol.Width = 80;
+            DataGridViewTextBoxColumn endCol = new DataGridViewTextBoxColumn
+            {
+                Name = ColEndYm,
+                HeaderText = "終了",
+                Width = 80
+            };
 
-            DataGridViewTextBoxColumn limitCol = new DataGridViewTextBoxColumn();
-            limitCol.Name = ColLimit;
-            limitCol.HeaderText = "上限金額";
-            limitCol.Width = 130;
+            DataGridViewTextBoxColumn limitCol = new DataGridViewTextBoxColumn
+            {
+                Name = ColLimit,
+                HeaderText = "上限金額",
+                Width = 130
+            };
             limitCol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             limitCol.DefaultCellStyle.Format = "N0";
 
@@ -120,16 +152,18 @@ namespace MoneyTrackApp.Controls
                 col.SortMode = DataGridViewColumnSortMode.NotSortable;
             }
 
+            // 上限金額列は数値のみ入力可とする。
             AttachNumericOnly(ColLimit);
 
-            // 初期表示用にカテゴリ DataSource を構築
+            // 初期表示用にカテゴリコンボボックスの DataSource を構築する。
             RefreshCategoryComboDataSource();
 
-            AttachAmountFormatting("LimitAmount");
+            // 金額表示用のフォーマットを適用する。
+            AttachAmountFormatting(ColLimit);
         }
 
         /// <summary>
-        /// イベントの登録を行う。
+        /// グリッドの各種イベントを登録する。
         /// </summary>
         protected override void RegisterEvents()
         {
@@ -140,12 +174,17 @@ namespace MoneyTrackApp.Controls
             Grid.DataError += Grid_DataError;
         }
 
+        #endregion
+
+        #region 描画・基本イベント
+
         /// <summary>
-        /// ComboBox などで値不整合時の例外を握りつぶす。
+        /// DataError 発生時にカテゴリ不整合を補正する。
         /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">データエラーイベント引数。</param>
         private void Grid_DataError(object sender, DataGridViewDataErrorEventArgs e)
         {
-            // 不正なカテゴリIDなどの場合、例外を出さずにセルをクリアする
             if (e.ColumnIndex >= 0 && Grid.Columns[e.ColumnIndex].Name == ColCategory)
             {
                 Grid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = null;
@@ -154,8 +193,10 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 行番号（No）を描画する。
+        /// 行ヘッダーに行番号を描画する。
         /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">行描画イベント引数。</param>
         private void Grid_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
         {
             string no = (e.RowIndex + 1).ToString();
@@ -175,11 +216,16 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// チェックボックス編集完了時のコミット。
+        /// チェックボックスセルの編集確定を制御する。
         /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">イベント引数。</param>
         private void Grid_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
-            if (_isInternalUpdate) return;
+            if (_isInternalUpdate)
+            {
+                return;
+            }
 
             if (Grid.IsCurrentCellDirty)
             {
@@ -187,9 +233,14 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        #endregion
+
+        #region カテゴリ関連
+
         /// <summary>
-        /// カテゴリグリッドへの参照を設定し、カテゴリ変更イベントを購読する。
+        /// カテゴリグリッドを接続し、カテゴリ変更通知を受け取れるようにする。
         /// </summary>
+        /// <param name="categoryGrid">接続するカテゴリグリッド。</param>
         public void AttachCategoryGrid(CategoryGrid categoryGrid)
         {
             _categoryGrid = categoryGrid;
@@ -202,17 +253,17 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// CategoryGrid からのカテゴリ変更イベント。
-        /// コンボボックスの DataSource を再構築する。
+        /// カテゴリグリッドのカテゴリ変更通知を受け取り、DataSource を更新する。
         /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">イベント引数。</param>
         private void CategoryGrid_CategoriesChanged(object sender, EventArgs e)
         {
             RefreshCategoryComboDataSource();
         }
 
         /// <summary>
-        /// カテゴリコンボボックスの DataSource を再構築する。
-        /// CategoryGrid の編集中カテゴリを元に、支出カテゴリのみを使用する。
+        /// 支出カテゴリ一覧をカテゴリ列の DataSource に設定し、不整合なセル値を補正する。
         /// </summary>
         private void RefreshCategoryComboDataSource()
         {
@@ -227,12 +278,15 @@ namespace MoneyTrackApp.Controls
             _categoryColumn.ValueMember = "Id";
             _categoryColumn.DataSource = expCats;
 
-            // 存在しないカテゴリIDが設定されているセルはクリアする
+            // グリッド内の既存値と DataSource の整合性をチェックする。
             for (int i = 0; i < Grid.Rows.Count; i++)
             {
                 DataGridViewRow row = Grid.Rows[i];
                 object val = row.Cells[ColCategory].Value;
-                if (val == null) continue;
+                if (val == null)
+                {
+                    continue;
+                }
 
                 if (!int.TryParse(Convert.ToString(val), out int cid))
                 {
@@ -260,17 +314,21 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 現在有効な「支出カテゴリ」一覧を取得する。
-        /// CategoryGrid の編集中データを優先し、未設定の場合は AppData を使用する。
+        /// 現在有効な支出カテゴリ一覧を取得する。
+        /// CategoryGrid の編集内容があればそれを優先し、なければ AppData のカテゴリを使用する。
         /// </summary>
+        /// <returns>有効な支出カテゴリのリスト。</returns>
         private List<CategoryRec> GetCurrentExpenseCategories()
         {
             List<CategoryRec> result = new List<CategoryRec>();
 
             BookRec book = AppData.Instance.CurrentBook;
-            if (book == null) return result;
-            int bookId = book.BookID;
+            if (book == null)
+            {
+                return result;
+            }
 
+            int bookId = book.BookID;
             List<CategoryRec> source = new List<CategoryRec>();
 
             if (_categoryGrid != null)
@@ -301,9 +359,12 @@ namespace MoneyTrackApp.Controls
             return result;
         }
 
+        #endregion
+
+        #region データ読み込み・表示
+
         /// <summary>
-        /// AppData から繰り返し予算と単月予算を読み込み、
-        /// 編集用リストとグリッドに展開する。
+        /// AppData から繰返予算および単月予算を読み込み、編集用リストとグリッドへ展開する。
         /// </summary>
         public void LoadFromAppData()
         {
@@ -311,29 +372,35 @@ namespace MoneyTrackApp.Controls
             Grid.Rows.Clear();
 
             BookRec book = AppData.Instance.CurrentBook;
-            if (book == null) return;
+            if (book == null)
+            {
+                return;
+            }
 
             List<RecurringBudgetRec> list = new List<RecurringBudgetRec>();
 
-            // 1. 繰返予算定義（BookRec.RecurringBudgets）を編集用にコピー
+            // Book に保持されている繰返予算定義を編集用にコピーする。
             for (int i = 0; i < book.RecurringBudgets.Count; i++)
             {
                 RecurringBudgetRec src = book.RecurringBudgets[i];
                 RecurringBudgetRec copy = src.Clone();
 
-                // 繰返定義：StartYearMonth はそのまま表示、EndYearMonth は null（無期限）
+                // 繰返定義は EndYearMonth を null（無期限）として扱う。
                 copy.EndYearMonth = null;
 
                 list.Add(copy);
             }
 
-            // 2. 単月予算（各 MonthRec.Budgets の IsRecurring == false）を編集用定義に変換
+            // 各月に登録されている単月予算（IsRecurring が false のもの）を編集用に変換する。
             foreach (MonthRec m in book.GetAllMonths())
             {
                 for (int i = 0; i < m.Budgets.Count; i++)
                 {
                     BudgetRec b = m.Budgets[i];
-                    if (b.IsRecurring) continue; // 繰返から自動生成された行は除外
+                    if (b.IsRecurring)
+                    {
+                        continue;
+                    }
 
                     RecurringBudgetRec def = new RecurringBudgetRec
                     {
@@ -353,7 +420,7 @@ namespace MoneyTrackApp.Controls
 
             _budgets.AddRange(list);
 
-            // スナップショット作成
+            // 初期状態のスナップショットを作成する。
             OriginalBudgetsSnapshot = new List<RecurringBudgetRec>();
             for (int i = 0; i < _budgets.Count; i++)
             {
@@ -364,7 +431,7 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 編集用リストの内容をグリッドへ反映する。
+        /// 編集用リストの内容をグリッドに再描画する。
         /// </summary>
         private void RefreshGrid()
         {
@@ -381,7 +448,6 @@ namespace MoneyTrackApp.Controls
 
                         int idx = Grid.Rows.Add();
                         DataGridViewRow row = Grid.Rows[idx];
-
                         row.Tag = r;
 
                         bool isRecurring = (r.EndYearMonth == null);
@@ -389,17 +455,15 @@ namespace MoneyTrackApp.Controls
                         row.Cells[ColRecurring].Value = isRecurring;
                         row.Cells[ColCategory].Value = r.CategoryId;
 
+                        row.Cells[ColStartYm].Value =
+                            (r.StartYearMonth > 0 ? r.StartYearMonth.ToString() : string.Empty);
+
                         if (isRecurring)
                         {
-                            // 繰返：開始のみ表示、終了は空欄
-                            row.Cells[ColStartYm].Value =
-                                (r.StartYearMonth > 0 ? r.StartYearMonth.ToString() : string.Empty);
                             row.Cells[ColEndYm].Value = string.Empty;
                         }
                         else
                         {
-                            row.Cells[ColStartYm].Value =
-                                (r.StartYearMonth > 0 ? r.StartYearMonth.ToString() : string.Empty);
                             row.Cells[ColEndYm].Value =
                                 (r.EndYearMonth.HasValue ? r.EndYearMonth.Value.ToString() : string.Empty);
                         }
@@ -416,33 +480,50 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        #endregion
+
+        #region 編集イベント
+
         /// <summary>
-        /// セル値変更時の処理。
+        /// セル値変更時の処理を行う。
+        /// 現状は繰返フラグ変更時の挙動のみを扱う。
         /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">セルイベント引数。</param>
         private void Grid_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
-            if (_isInternalUpdate) return;
-            if (e.RowIndex < 0) return;
+            if (_isInternalUpdate)
+            {
+                return;
+            }
+
+            if (e.RowIndex < 0)
+            {
+                return;
+            }
 
             DataGridViewRow row = Grid.Rows[e.RowIndex];
             RecurringBudgetRec rec = row.Tag as RecurringBudgetRec;
-            if (rec == null) return;
+            if (rec == null)
+            {
+                return;
+            }
 
             string col = Grid.Columns[e.ColumnIndex].Name;
 
             if (col == ColRecurring)
             {
                 bool isRecurring = false;
+
                 object val = row.Cells[ColRecurring].Value;
                 if (val != null)
                 {
-                    // DataGridViewCheckBox の値を安全に bool 化
                     isRecurring = Convert.ToBoolean(val);
                 }
 
                 if (isRecurring)
                 {
-                    // 繰返 ON: 終了年月は無期限（null）、セルは空表示
+                    // 繰返行になった場合は EndYearMonth を無期限扱い（null）とし、セルは空表示にする。
                     rec.EndYearMonth = null;
                     row.Cells[ColEndYm].Value = string.Empty;
                 }
@@ -452,16 +533,28 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// セル編集終了時の処理。
+        /// セル編集終了時に、内部モデル（RecurringBudgetRec）へ値を反映する。
         /// </summary>
+        /// <param name="sender">イベント送信元。</param>
+        /// <param name="e">セルイベント引数。</param>
         private void Grid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            if (_isInternalUpdate) return;
-            if (e.RowIndex < 0) return;
+            if (_isInternalUpdate)
+            {
+                return;
+            }
+
+            if (e.RowIndex < 0)
+            {
+                return;
+            }
 
             DataGridViewRow row = Grid.Rows[e.RowIndex];
             RecurringBudgetRec rec = row.Tag as RecurringBudgetRec;
-            if (rec == null) return;
+            if (rec == null)
+            {
+                return;
+            }
 
             string col = Grid.Columns[e.ColumnIndex].Name;
 
@@ -470,18 +563,22 @@ namespace MoneyTrackApp.Controls
                 string s = Convert.ToString(row.Cells[ColStartYm].Value);
                 if (string.IsNullOrWhiteSpace(s))
                 {
+                    // 開始年月が空になった場合は 0 として扱う。
                     rec.StartYearMonth = 0;
                     return;
                 }
 
-                if (!ValidateYmCell(row.Cells[ColStartYm])) return;
+                if (!ValidateYmCell(row.Cells[ColStartYm]))
+                {
+                    return;
+                }
 
                 if (int.TryParse(s, out int ym))
                 {
                     rec.StartYearMonth = ym;
                 }
 
-                // 非繰返 かつ 終了年月が空の場合は開始年月と同じにする
+                // 非繰返行で終了年月が空の場合は、開始年月と同一月として扱う。
                 bool isRecurring = false;
                 object val = row.Cells[ColRecurring].Value;
                 if (val != null)
@@ -509,7 +606,7 @@ namespace MoneyTrackApp.Controls
                     isRecurring = Convert.ToBoolean(val);
                 }
 
-                // 繰返行は終了編集不可のはずだが、念のためガード
+                // 繰返行の場合は終了編集不可のはずだが、念のためガードする。
                 if (isRecurring)
                 {
                     row.Cells[ColEndYm].Value = string.Empty;
@@ -519,7 +616,7 @@ namespace MoneyTrackApp.Controls
 
                 if (string.IsNullOrWhiteSpace(v))
                 {
-                    // 空欄の場合は開始年月と同じにする（1か月分）
+                    // 空欄の場合は 1 か月分（開始＝終了）として扱う。
                     if (rec.StartYearMonth > 0)
                     {
                         rec.EndYearMonth = rec.StartYearMonth;
@@ -533,11 +630,14 @@ namespace MoneyTrackApp.Controls
                 }
                 else
                 {
-                    if (!ValidateYmCell(row.Cells[ColEndYm])) return;
+                    if (!ValidateYmCell(row.Cells[ColEndYm]))
+                    {
+                        return;
+                    }
 
                     if (int.TryParse(v, out int ym))
                     {
-                        // 終了 < 開始 の場合は開始に合わせる
+                        // 終了年月が開始年月より小さい場合はエラーとし、開始年月に合わせる。
                         if (rec.StartYearMonth > 0 && ym < rec.StartYearMonth)
                         {
                             MessageBox.Show(
@@ -572,9 +672,15 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        #endregion
+
+        #region 年月検証・表示制御
+
         /// <summary>
-        /// yyyyMM 形式のセル値を検証する。
+        /// 年月セルの値が yyyyMM 形式かどうかを検証する。
         /// </summary>
+        /// <param name="cell">検証対象のセル。</param>
+        /// <returns>形式が正しければ true、誤っていれば false。</returns>
         private bool ValidateYmCell(DataGridViewCell cell)
         {
             string s = Convert.ToString(cell.Value);
@@ -585,51 +691,80 @@ namespace MoneyTrackApp.Controls
                 cell.Value = string.Empty;
                 return false;
             }
+
             return true;
         }
 
         /// <summary>
-        /// yyyyMM の形式をチェックする。
+        /// 文字列が yyyyMM 形式の年月かどうかを判定する。
         /// </summary>
+        /// <param name="text">判定対象の文字列。</param>
+        /// <returns>yyyyMM 形式かつ妥当な年月であれば true、それ以外は false。</returns>
         public static bool ValidateYmFormat(string text)
         {
-            if (string.IsNullOrWhiteSpace(text)) return false;
-            if (text.Length != 6) return false;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return false;
+            }
 
-            if (!int.TryParse(text, out int ym)) return false;
+            if (text.Length != 6)
+            {
+                return false;
+            }
+
+            if (!int.TryParse(text, out int ym))
+            {
+                return false;
+            }
 
             int year = ym / 100;
             int month = ym % 100;
 
-            if (year < 2000) return false;
-            if (month < 1 || month > 12) return false;
+            if (year < 2000)
+            {
+                return false;
+            }
+
+            if (month < 1 || month > 12)
+            {
+                return false;
+            }
 
             return true;
         }
 
         /// <summary>
-        /// 繰返フラグに応じて年月セルの編集可否・背景色を切り替える。
-        /// ・繰返：開始 = 編集可、終了 = 編集不可
-        /// ・単月：両方編集可
+        /// 繰返フラグに応じて開始・終了年月セルの編集可否と背景色を切り替える。
+        /// 繰返行は終了年月を編集不可とする。
         /// </summary>
+        /// <param name="row">対象の行。</param>
+        /// <param name="isRecurring">繰返行かどうか。</param>
         private void ApplyRecurringDisable(DataGridViewRow row, bool isRecurring)
         {
-            // 開始は常に編集可
+            // 開始年月は常に編集可能。
             row.Cells[ColStartYm].ReadOnly = false;
             row.Cells[ColStartYm].Style.BackColor = Color.White;
 
-            // 終了は繰返 ON のときだけ編集不可
+            // 繰返行の場合のみ終了年月を編集不可とし、背景色をグレーにする。
             row.Cells[ColEndYm].ReadOnly = isRecurring;
             row.Cells[ColEndYm].Style.BackColor = isRecurring ? Color.LightGray : Color.White;
         }
 
+        #endregion
+
+        #region 行追加・削除
+
         /// <summary>
         /// 新しい予算行を追加する。
+        /// 先頭の支出カテゴリと当月を初期値として使用する。
         /// </summary>
         public void AddBudgetRow()
         {
             BookRec book = AppData.Instance.CurrentBook;
-            if (book == null) return;
+            if (book == null)
+            {
+                return;
+            }
 
             List<CategoryRec> expCats = GetCurrentExpenseCategories();
 
@@ -640,15 +775,15 @@ namespace MoneyTrackApp.Controls
                 return;
             }
 
-            int nowYM = DateTime.Now.Year * 100 + DateTime.Now.Month;
+            int nowYm = DateTime.Now.Year * 100 + DateTime.Now.Month;
 
             RecurringBudgetRec rec = new RecurringBudgetRec
             {
                 Id = GetNewTempId(),
                 BookID = book.BookID,
                 CategoryId = expCats[0].Id,
-                StartYearMonth = nowYM,
-                EndYearMonth = nowYM,
+                StartYearMonth = nowYm,
+                EndYearMonth = nowYm,
                 LimitAmount = 0
             };
 
@@ -677,14 +812,20 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 選択中の行を削除する。
+        /// 現在選択中の行を削除する。
         /// </summary>
         public void DeleteSelected()
         {
-            if (Grid.CurrentRow == null) return;
+            if (Grid.CurrentRow == null)
+            {
+                return;
+            }
 
             RecurringBudgetRec rec = Grid.CurrentRow.Tag as RecurringBudgetRec;
-            if (rec == null) return;
+            if (rec == null)
+            {
+                return;
+            }
 
             _budgets.Remove(rec);
 
@@ -699,17 +840,23 @@ namespace MoneyTrackApp.Controls
             }
         }
 
+        #endregion
+
+        #region AppData 反映
+
         /// <summary>
-        /// 編集結果を AppData.CurrentBook へ反映する。
-        /// ・繰返行 → BookRec.RecurringBudgets
-        /// ・単月行 → 各 MonthRec.Budgets（非 IsRecurring）に展開
+        /// 編集結果を AppData.CurrentBook に反映する。
+        /// 繰返行は BookRec.RecurringBudgets に、単月行は各 MonthRec.Budgets に展開する。
         /// </summary>
         public void ApplyToAppData()
         {
             BookRec book = AppData.Instance.CurrentBook;
-            if (book == null) return;
+            if (book == null)
+            {
+                return;
+            }
 
-            // グリッド上の行を、繰返定義 / 単月定義 に分類
+            // グリッド上の行を繰返定義と単月定義に分類する。
             List<RecurringBudgetRec> recurringDefs = new List<RecurringBudgetRec>();
             List<RecurringBudgetRec> nonRecurringDefs = new List<RecurringBudgetRec>();
 
@@ -717,7 +864,10 @@ namespace MoneyTrackApp.Controls
             {
                 DataGridViewRow row = Grid.Rows[i];
                 RecurringBudgetRec rec = row.Tag as RecurringBudgetRec;
-                if (rec == null) continue;
+                if (rec == null)
+                {
+                    continue;
+                }
 
                 bool isRecurring = false;
                 object val = row.Cells[ColRecurring].Value;
@@ -728,7 +878,7 @@ namespace MoneyTrackApp.Controls
 
                 if (isRecurring)
                 {
-                    // 繰返定義：開始年月必須、終了は無期限(null)
+                    // 繰返定義は開始年月が必須。終了は無期限（null）とする。
                     if (rec.StartYearMonth <= 0)
                     {
                         continue;
@@ -740,7 +890,7 @@ namespace MoneyTrackApp.Controls
                 }
                 else
                 {
-                    // 単月予算定義：StartYearMonth > 0 が前提
+                    // 単月予算定義は StartYearMonth が 0 より大きいことが前提。
                     if (rec.StartYearMonth <= 0)
                     {
                         continue;
@@ -751,30 +901,36 @@ namespace MoneyTrackApp.Controls
                     {
                         def.EndYearMonth = def.StartYearMonth;
                     }
+
                     nonRecurringDefs.Add(def);
                 }
             }
 
-            // 1. 繰返予算定義を BookRec に反映
+            // BookRec の繰返予算定義を置き換える。
             book.RecurringBudgets.Clear();
             for (int i = 0; i < recurringDefs.Count; i++)
             {
                 book.RecurringBudgets.Add(recurringDefs[i]);
             }
 
-            // 2. 既存の単月予算（IsRecurring == false）を一旦クリア
+            // 既存の単月予算（IsRecurring == false）を全て削除する。
             book.ClearAllNonRecurringBudgets();
 
-            // 3. 画面上の単月定義から、各月の BudgetRec を生成
+            // 画面上の単月定義から各月の BudgetRec を生成する。
             book.ApplyNonRecurringBudgetDefinitions(nonRecurringDefs);
 
-            // 4. 繰返予算を各月に再適用（単月予算があるカテゴリは優先）
+            // 繰返予算を各月に再適用する（単月予算があるカテゴリは優先される）。
             book.ApplyRecurringBudgetsToAllMonths();
         }
 
+        #endregion
+
+        #region 変更検出
+
         /// <summary>
-        /// 画面表示用リストが初期スナップショットから変更されているかどうかを判定する。
+        /// 編集用リストが初期スナップショットから変更されているかどうかを判定する。
         /// </summary>
+        /// <returns>変更があれば true、なければ false。</returns>
         public bool HasChanged()
         {
             if (_budgets.Count != OriginalBudgetsSnapshot.Count)
@@ -794,30 +950,67 @@ namespace MoneyTrackApp.Controls
         }
 
         /// <summary>
-        /// 2つの RecurringBudgetRec が同じ内容かどうかを比較する。
+        /// 2 つの RecurringBudgetRec が同じ内容かどうかを比較する。
         /// </summary>
+        /// <param name="a">比較対象 A。</param>
+        /// <param name="b">比較対象 B。</param>
+        /// <returns>同じ内容であれば true、異なれば false。</returns>
         private bool IsSame(RecurringBudgetRec a, RecurringBudgetRec b)
         {
-            if (a == null && b == null) return true;
-            if (a == null || b == null) return false;
+            if (a == null && b == null)
+            {
+                return true;
+            }
 
-            if (a.Id != b.Id) return false;
-            if (a.BookID != b.BookID) return false;
-            if (a.CategoryId != b.CategoryId) return false;
-            if (a.StartYearMonth != b.StartYearMonth) return false;
-            if (a.EndYearMonth != b.EndYearMonth) return false;
-            if (a.LimitAmount != b.LimitAmount) return false;
+            if (a == null || b == null)
+            {
+                return false;
+            }
+
+            if (a.Id != b.Id)
+            {
+                return false;
+            }
+
+            if (a.BookID != b.BookID)
+            {
+                return false;
+            }
+
+            if (a.CategoryId != b.CategoryId)
+            {
+                return false;
+            }
+
+            if (a.StartYearMonth != b.StartYearMonth)
+            {
+                return false;
+            }
+
+            if (a.EndYearMonth != b.EndYearMonth)
+            {
+                return false;
+            }
+
+            if (a.LimitAmount != b.LimitAmount)
+            {
+                return false;
+            }
 
             return true;
         }
 
+        #endregion
+
+        #region 全行検証
+
         /// <summary>
-        /// グリッド上の全行を検証する。
-        /// 必須チェック・年月形式チェック・金額チェック・期間重複チェックを行う。
+        /// グリッド上の全行について必須項目・年月形式・金額・期間重複を検証する。
         /// </summary>
+        /// <param name="errorMessage">エラー内容を格納する出力パラメーター。正常時は null。</param>
+        /// <returns>全ての行が正常であれば true、エラーがあれば false。</returns>
         public bool ValidateAllRows(out string errorMessage)
         {
-            // まず行ごとの単体チェック
             List<BudgetRange> ranges = new List<BudgetRange>();
 
             for (int i = 0; i < Grid.Rows.Count; i++)
@@ -849,7 +1042,6 @@ namespace MoneyTrackApp.Controls
                     return false;
                 }
 
-                // 開始年月は繰返／単月どちらも必須
                 if (string.IsNullOrWhiteSpace(start) || !ValidateYmFormat(start))
                 {
                     errorMessage = string.Format("開始年月が不正です (yyyyMM)。\n予算タブ 行: {0}", rowNo);
@@ -861,7 +1053,7 @@ namespace MoneyTrackApp.Controls
                 int endYm;
                 if (isRecurring)
                 {
-                    // 繰返：終了は入力不可・常に無期限扱いとし、内部チェック用に大きな値を使う
+                    // 繰返行は内部チェック用に終了年月を非常に大きな値として扱う。
                     endYm = 999912;
                     if (!string.IsNullOrWhiteSpace(end))
                     {
@@ -873,7 +1065,7 @@ namespace MoneyTrackApp.Controls
                 {
                     if (string.IsNullOrWhiteSpace(end))
                     {
-                        // 空欄なら 1ヶ月分（開始＝終了）
+                        // 空欄の場合は開始年月と同じ月とみなす。
                         endYm = startYm;
                     }
                     else
@@ -908,20 +1100,22 @@ namespace MoneyTrackApp.Controls
                 });
             }
 
-            // 期間重複チェック（同じカテゴリで月がかぶらないこと）
+            // 同一カテゴリ内で期間が重複していないかをチェックする。
             for (int i = 0; i < ranges.Count; i++)
             {
                 for (int j = i + 1; j < ranges.Count; j++)
                 {
-                    if (ranges[i].CategoryId != ranges[j].CategoryId) continue;
+                    if (ranges[i].CategoryId != ranges[j].CategoryId)
+                    {
+                        continue;
+                    }
 
-                    // 重複条件： !(end1 < start2 || end2 < start1)
                     if (!(ranges[i].EndYm < ranges[j].StartYm || ranges[j].EndYm < ranges[i].StartYm))
                     {
                         errorMessage = string.Format(
-                            "同じカテゴリで期間が重複している行があります。\n" +
-                            "予算タブ 行: {0} と {1}",
-                            ranges[i].RowNo, ranges[j].RowNo);
+                            "同じカテゴリで期間が重複している行があります。\n予算タブ 行: {0} と {1}",
+                            ranges[i].RowNo,
+                            ranges[j].RowNo);
                         return false;
                     }
                 }
@@ -931,20 +1125,47 @@ namespace MoneyTrackApp.Controls
             return true;
         }
 
+        /// <summary>
+        /// 期間重複チェックに使用する行情報。
+        /// </summary>
         private sealed class BudgetRange
         {
+            /// <summary>
+            /// 行番号。
+            /// </summary>
             public int RowNo { get; set; }
+
+            /// <summary>
+            /// カテゴリID。
+            /// </summary>
             public int CategoryId { get; set; }
+
+            /// <summary>
+            /// 期間開始年月。
+            /// </summary>
             public int StartYm { get; set; }
+
+            /// <summary>
+            /// 期間終了年月。
+            /// </summary>
             public int EndYm { get; set; }
         }
 
+        #endregion
+
+        #region 補助メソッド
+
         /// <summary>
         /// 一時的な負の ID を採番する。
+        /// 既存 ID の最小値からさらに小さい値を返す。
         /// </summary>
+        /// <returns>新しく採番された一時的な負の ID。</returns>
         private int GetNewTempId()
         {
-            if (_budgets.Count == 0) return -1;
+            if (_budgets.Count == 0)
+            {
+                return -1;
+            }
 
             int min = _budgets[0].Id;
             for (int i = 1; i < _budgets.Count; i++)
@@ -955,14 +1176,19 @@ namespace MoneyTrackApp.Controls
                 }
             }
 
-            if (min >= 0) return -1;
+            if (min >= 0)
+            {
+                return -1;
+            }
+
             return min - 1;
         }
 
         /// <summary>
-        /// 編集中の繰返予算・単月予算定義で使用されているカテゴリIDかどうかを判定する。
-        /// CategoryGrid 側からのチェックに利用される。
+        /// 編集中の繰返・単月予算定義の中で、指定カテゴリIDが使用されているかどうかを判定する。
         /// </summary>
+        /// <param name="categoryId">チェック対象のカテゴリID。</param>
+        /// <returns>使用されていれば true、使用されていなければ false。</returns>
         public bool IsCategoryUsedInRecurring(int categoryId)
         {
             for (int i = 0; i < _budgets.Count; i++)
@@ -972,7 +1198,10 @@ namespace MoneyTrackApp.Controls
                     return true;
                 }
             }
+
             return false;
         }
+
+        #endregion
     }
 }

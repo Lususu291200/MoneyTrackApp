@@ -4,185 +4,235 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
+#region CheckedComboBox
 /// <summary>
-/// チェックボックス付きコンボボックスコントロール。
-/// 通常のComboBoxのように見えるが、ドロップダウン内に複数選択可能なCheckedListBoxを表示する。
-/// 「すべて選択」行を持ち、全項目を一括で選択・解除できる。
+/// 複数選択可能な CheckedListBox を内部に持つコンボボックス。
+/// ドロップダウン内のチェック操作で選択状態を管理する。
 /// </summary>
 public class CheckedComboBox : ComboBox
 {
-    /// <summary>
-    /// 内部で使用するCheckedListBox。
-    /// </summary>
-    private readonly CheckedListBox _listBox;
+    #region Fields
 
     /// <summary>
-    /// ドロップダウンとして表示されるToolStripDropDown。
+    /// ドロップダウン内で表示される CheckedListBox。
     /// </summary>
-    private readonly ToolStripDropDown _dropDown;
+    private readonly CheckedListBox listBox;
 
     /// <summary>
-    /// 内部処理中フラグ（イベントの再帰呼び出しを防止）。
+    /// CheckedListBox をホストするための ToolStripDropDown。
     /// </summary>
-    private bool _isInternalCheckChange = false;
+    private readonly ToolStripDropDown dropDown;
+
+    /// <summary>
+    /// 内部処理中フラグ。チェックイベントのループ防止用。
+    /// </summary>
+    private bool isInternalCheckChange;
+
+    #endregion
+
+    #region Events
 
     /// <summary>
     /// 選択項目が変更されたときに発生するイベント。
     /// </summary>
     public event EventHandler SelectedItemsChanged;
 
+    #endregion
+
+    #region Constructor
+
     /// <summary>
     /// コンストラクタ。内部コントロールを初期化する。
     /// </summary>
     public CheckedComboBox()
     {
-        _listBox = new CheckedListBox
+        listBox = new CheckedListBox
         {
             BorderStyle = BorderStyle.None,
             CheckOnClick = true
         };
-        _listBox.ItemCheck += ListBox_ItemCheck;
+        listBox.ItemCheck += ListBox_ItemCheck;
 
-        var host = new ToolStripControlHost(_listBox)
+        var host = new ToolStripControlHost(listBox)
         {
             Margin = Padding.Empty,
             Padding = Padding.Empty,
             AutoSize = false
         };
 
-        _dropDown = new ToolStripDropDown
+        dropDown = new ToolStripDropDown
         {
             Padding = Padding.Empty
         };
-        _dropDown.Items.Add(host);
+        dropDown.Items.Add(host);
 
-        DropDownHeight = 1; // ComboBox標準のドロップダウンを非表示にする
-        DropDown += (s, e) => ShowDropDown();
+        DropDownHeight = 1;
+
+        DropDown += delegate
+        {
+            ShowDropDown();
+        };
     }
 
+    #endregion
+
+    #region Public Methods
+
     /// <summary>
-    /// 表示する項目を設定する。
-    /// 先頭行に「すべて選択」を自動的に追加する。
+    /// 項目リストを設定する。先頭に全選択行を追加する。
     /// </summary>
-    /// <param name="items">表示する項目のリスト。</param>
+    /// <param name="items">表示項目</param>
     public void SetItems(IEnumerable<string> items)
     {
-        _listBox.Items.Clear();
-        _listBox.Items.Add("すべて選択");
-        foreach (var item in items)
-            _listBox.Items.Add(item);
+        listBox.Items.Clear();
+        listBox.Items.Add("すべて選択");
+
+        foreach (string item in items)
+        {
+            listBox.Items.Add(item);
+        }
+
         UpdateText();
     }
 
     /// <summary>
-    /// 項目を1件追加する。
+    /// 項目を追加する。
     /// </summary>
-    /// <param name="item">追加する項目。</param>
+    /// <param name="item">追加項目</param>
     public void AddItem(string item)
     {
-        _listBox.Items.Add(item);
+        listBox.Items.Add(item);
     }
 
     /// <summary>
-    /// 現在チェックされている項目を取得する。
-    /// 「すべて選択」は除外される。
+    /// チェックされている項目を取得する（全選択行を除外）。
     /// </summary>
-    /// <returns>チェックされている項目のリスト。</returns>
     public List<string> GetCheckedItems()
     {
-        return _listBox.CheckedItems
-                       .Cast<string>()
-                       .Where(x => x != "すべて選択")
-                       .ToList();
+        return listBox.CheckedItems
+            .Cast<string>()
+            .Where(x => x != "すべて選択")
+            .ToList();
     }
 
     /// <summary>
-    /// すべての項目を取得する。
-    /// 「すべて選択」も含む。
+    /// 全項目を取得する（全選択行含む）。
     /// </summary>
-    /// <returns>全項目のリスト。</returns>
     public List<string> GetAllItems()
     {
-        return _listBox.Items.Cast<string>().ToList();
+        return listBox.Items.Cast<string>().ToList();
     }
 
     /// <summary>
-    /// 指定した項目がチェックされているかを確認する。
+    /// 指定項目がチェックされているかどうかを取得する。
     /// </summary>
-    /// <param name="item">確認対象の項目。</param>
-    /// <returns>チェックされていればtrue。</returns>
     public bool IsItemChecked(string item)
     {
-        int index = _listBox.Items.IndexOf(item);
+        int index = listBox.Items.IndexOf(item);
         if (index >= 0)
-            return _listBox.GetItemChecked(index);
+        {
+            return listBox.GetItemChecked(index);
+        }
         return false;
     }
 
     /// <summary>
-    /// 指定した項目をチェックまたは解除する。
+    /// 指定項目のチェック状態を設定する。
     /// </summary>
-    /// <param name="item">対象項目。</param>
-    /// <param name="isChecked">チェック状態。</param>
     public void SetItemChecked(string item, bool isChecked)
     {
-        int index = _listBox.Items.IndexOf(item);
+        int index = listBox.Items.IndexOf(item);
         if (index >= 0)
-            _listBox.SetItemChecked(index, isChecked);
+        {
+            listBox.SetItemChecked(index, isChecked);
+        }
+
         UpdateText();
     }
 
+    #endregion
+
+    #region Private Methods
+
     /// <summary>
     /// ドロップダウンを表示する。
-    /// ComboBoxの下にCheckedListBoxを展開する。
     /// </summary>
     private void ShowDropDown()
     {
-        int height = _listBox.PreferredHeight;
-        ((ToolStripControlHost)_dropDown.Items[0]).Size = new Size(Width, height);
-        _dropDown.Show(this, new Point(0, Height));
+        int height = listBox.PreferredHeight;
+        ToolStripControlHost host = (ToolStripControlHost)dropDown.Items[0];
+        host.Size = new Size(Width, height);
+
+        dropDown.Show(this, new Point(0, Height));
     }
 
     /// <summary>
-    /// チェック状態変更時のイベント処理。
-    /// 「すべて選択」行の場合、他の項目すべてを同期的にチェック/解除する。
+    /// テキスト欄にチェック済み項目を表示する。
+    /// </summary>
+    private void UpdateText()
+    {
+        List<string> selected = GetCheckedItems();
+
+        if (selected.Count == 0)
+        {
+            Text = string.Empty;
+            return;
+        }
+
+        Text = string.Join(", ", selected);
+    }
+
+    #endregion
+
+    #region Event Handlers
+
+    /// <summary>
+    /// CheckedListBox のチェック変更イベント。
+    /// 全選択行の同期や状態更新を行う。
     /// </summary>
     private void ListBox_ItemCheck(object sender, ItemCheckEventArgs e)
     {
-        if (_isInternalCheckChange) return;
+        if (isInternalCheckChange)
+        {
+            return;
+        }
 
-        _isInternalCheckChange = true;
+        isInternalCheckChange = true;
 
-        // 「すべて選択」行が変更された場合
         if (e.Index == 0)
         {
             bool checkAll = e.NewValue == CheckState.Checked;
-            for (int i = 1; i < _listBox.Items.Count; i++)
-                _listBox.SetItemChecked(i, checkAll);
+
+            for (int i = 1; i < listBox.Items.Count; i++)
+            {
+                listBox.SetItemChecked(i, checkAll);
+            }
         }
         else
         {
-            // 全項目チェック状態を確認して「すべて選択」を更新
             bool allChecked = true;
-            for (int i = 1; i < _listBox.Items.Count; i++)
+
+            for (int i = 1; i < listBox.Items.Count; i++)
             {
                 if (i == e.Index && e.NewValue == CheckState.Unchecked)
                 {
                     allChecked = false;
                     break;
                 }
-                else if (i != e.Index && !_listBox.GetItemChecked(i))
+
+                if (i != e.Index && !listBox.GetItemChecked(i))
                 {
                     allChecked = false;
                     break;
                 }
             }
-            _listBox.SetItemChecked(0, allChecked);
+
+            listBox.SetItemChecked(0, allChecked);
         }
 
-        _isInternalCheckChange = false;
+        isInternalCheckChange = false;
 
-        BeginInvoke(new Action(() =>
+        BeginInvoke(new Action(delegate
         {
             UpdateText();
             SelectedItemsChanged?.Invoke(this, EventArgs.Empty);
@@ -190,37 +240,27 @@ public class CheckedComboBox : ComboBox
     }
 
     /// <summary>
-    /// テキストボックスへの入力を禁止する。
-    /// DropDownスタイルを維持したまま、キーボード入力を無効化する。
+    /// キー入力を無効化する。
     /// </summary>
-    /// <param name="e">キーイベント。</param>
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
-        // すべてのキー入力を無視する
         e.Handled = true;
         base.OnKeyPress(e);
     }
 
     /// <summary>
-    /// テキストボックスへコピペ禁止
+    /// コピーペーストと削除キーを無効化する。
     /// </summary>
-    /// <param name="e"></param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        // Ctrl+V, Ctrl+X, Delete などを無効化
         if (e.Control || e.KeyCode == Keys.Delete || e.KeyCode == Keys.Back)
+        {
             e.SuppressKeyPress = true;
+        }
+
         base.OnKeyDown(e);
     }
 
-    /// <summary>
-    /// テキストボックスにチェック済み項目を表示する。
-    /// </summary>
-    private void UpdateText()
-    {
-        var selected = GetCheckedItems();
-        Text = selected.Count == 0
-            ? string.Empty
-            : string.Join(", ", selected);
-    }
+    #endregion
 }
+#endregion

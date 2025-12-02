@@ -7,26 +7,34 @@ using MoneyTrack.Models;
 
 internal static class Program
 {
+    #region エントリポイント
+
+    /// <summary>
+    /// アプリケーションのエントリポイント。
+    /// ブック選択 → データ読み込み → 集計画面表示を繰り返す。
+    /// </summary>
     [STAThread]
     static void Main()
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
+        // DB接続文字列を取得
         string cs = DatabaseConfig.GetConnectionString();
 
+        // ブック選択とメイン画面表示をループさせる
         while (true)
         {
-            // 1. Hiện BooksForm
+            // 1. ブック選択画面を表示
             using (BooksForm bookForm = new BooksForm(cs))
             {
                 if (bookForm.ShowDialog() != DialogResult.OK)
                 {
-                    // Người dùng ấn Cancel tại màn sách → thoát ứng dụng
+                    // キャンセルまたは閉じた場合はアプリを終了
                     return;
                 }
 
-                // Load book được chọn
+                // 選択されたブックを AppData に反映
                 BookDataHandler bookLoader = new BookDataHandler(AppData.Instance, cs);
                 var books = bookLoader.LoadAllBooksForUi();
                 AppData.Instance.SetBooks(books);
@@ -35,7 +43,7 @@ internal static class Program
                     books.First(b => b.BookID == bookForm.SelectedBook.BookID);
             }
 
-            // 2. Load AppData
+            // 2. 選択されたブックの各種データを一括読み込み
             DataManager manager = new DataManager(cs);
             manager.AddHandler(new TransactionDataHandler(AppData.Instance));
             manager.AddHandler(new BudgetDataHandler(AppData.Instance));
@@ -44,20 +52,22 @@ internal static class Program
             manager.AddHandler(new FixedAmountDataHandler(AppData.Instance));
             manager.LoadAll();
 
-            // 3. Mở SokatsuForm
+            // 3. 集計・入力用のメイン画面を表示
             using (var sokatsu = new SokatsuForm())
             {
                 var dialogResult = sokatsu.ShowDialog();
 
-                // Nếu SokatsuForm muốn thoát app → break
+                // メイン画面からアプリ終了指示があった場合は終了
                 if (dialogResult == DialogResult.Abort)
                 {
                     return;
                 }
 
-                // Nếu SokatsuForm chỉ đóng bình thường → quay lại vòng lặp → hiện lại BooksForm
-                // Không cần làm gì thêm
+                // それ以外（OK / Cancel など）の場合は
+                // ループ先頭に戻り、再度ブック選択画面を表示する
             }
         }
     }
+
+    #endregion
 }
