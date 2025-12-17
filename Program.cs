@@ -20,13 +20,13 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
 
         // DB接続文字列を取得
-        string cs = DatabaseConfig.GetConnectionString();
+        string connectionString = DatabaseConfig.GetConnectionString();
 
         // ブック選択とメイン画面表示をループさせる
         while (true)
         {
             // 1. ブック選択画面を表示
-            using (BooksForm bookForm = new BooksForm(cs))
+            using (BooksForm bookForm = new BooksForm(connectionString))
             {
                 if (bookForm.ShowDialog() != DialogResult.OK)
                 {
@@ -35,7 +35,7 @@ internal static class Program
                 }
 
                 // 選択されたブックを AppData に反映
-                BookDataHandler bookLoader = new BookDataHandler(AppData.Instance, cs);
+                BookDataHandler bookLoader = new BookDataHandler(AppData.Instance, connectionString);
                 var books = bookLoader.LoadAllBooksForUi();
                 AppData.Instance.SetBooks(books);
 
@@ -44,7 +44,7 @@ internal static class Program
             }
 
             // 2. 選択されたブックの各種データを一括読み込み
-            DataManager manager = new DataManager(cs);
+            DataManager manager = new DataManager(connectionString);
             manager.AddHandler(new TransactionDataHandler(AppData.Instance));
             manager.AddHandler(new BudgetDataHandler(AppData.Instance));
             manager.AddHandler(new RecurringBudgetDataHandler(AppData.Instance));
